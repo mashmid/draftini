@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draftini</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --canvas: #0d0e10;
+    --panel: #131417;
+    --hover: #1b1c20;
+    --active: #22242a;
+    --line: #24262b;
+    --text: #e7e8ea;
+    --muted: #9b9ea6;
+    --faint: #6f727a;
+    --accent: #5a8dee;
+    --accent-strong: #3d6fd9;
+    --accent-tint: rgba(90, 141, 238, 0.12);
+    --radius: 8px;
+    --photo: 280px;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    font: 14px/1.5 Inter, "SF Pro Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid;
+    grid-template-columns: 264px 1fr 288px;
+    background: var(--canvas);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; }
+  button, input, select { font: inherit; color: inherit; }
+  svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #2a2c31; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+
+  .panel { background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .panel-left { border-right: 1px solid var(--line); }
+  .panel-right { border-left: 1px solid var(--line); }
+  .panel-scroll { overflow-y: auto; padding: 0 12px 16px; flex: 1; }
+  .section-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 20px 8px 8px; }
+
+  .account {
+    display: flex; align-items: center; gap: 10px; margin: 8px 8px 4px; padding: 8px; border: 0; border-radius: var(--radius);
+    background: none; cursor: pointer; text-align: left;
+  }
+  .account:hover { background: var(--hover); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: #2b3a55; color: #c9d8f5; font-size: 12px; font-weight: 600;
+  }
+  .account-text { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+  .account-name { font-weight: 500; font-size: 13.5px; }
+  .account-meta { color: var(--muted); font-size: 12px; }
+  .account svg { color: var(--faint); }
+  .new-doc {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 8px 12px 12px; height: 36px; border: 0; border-radius: var(--radius);
+    background: var(--accent-strong); color: #fff; font-weight: 500; cursor: pointer;
+  }
+  .new-doc:hover { background: #4878e0; }
+  .search {
+    display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; height: 34px; padding: 0 10px;
+    border: 1px solid var(--line); border-radius: var(--radius); color: var(--faint);
+  }
+  .search:focus-within { border-color: #3a3d44; }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); }
+  .search input::placeholder { color: var(--muted); }
+
+  details { margin-bottom: 2px; }
+  summary {
+    list-style: none; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px;
+    border-radius: 6px; cursor: pointer; color: var(--muted); font-size: 13px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: var(--hover); }
+  summary .chev { transition: transform 0.15s; color: var(--faint); }
+  details[open] summary .chev { transform: rotate(90deg); }
+  .file {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px 0 30px;
+    border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; font-size: 13px;
+  }
+  .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file svg { color: var(--faint); }
+  .file:hover { background: var(--hover); }
+  .file[aria-current="true"] { background: var(--active); }
+  .file[aria-current="true"] svg { color: var(--accent); }
+  .empty-note { color: var(--muted); font-size: 13px; padding: 4px 8px; }
+
+  .center { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; min-height: 0; }
+  .topbar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .crumb { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .title-input { flex: 1; min-width: 0; background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; font-size: 14px; font-weight: 500; }
+  .title-input:hover { border-color: var(--line); }
+  .title-input:focus { outline: 0; border-color: #3a3d44; }
+  .status { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin-right: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--radius);
+    border: 1px solid #30333a; background: var(--hover); cursor: pointer; font-weight: 500; white-space: nowrap;
+  }
+  .btn:hover { background: var(--active); }
+  .btn-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+  .btn-primary:hover { background: #4878e0; }
+  .btn svg { color: var(--muted); }
+  .btn-primary svg { color: #fff; }
+
+  .segmented { display: flex; padding: 2px; gap: 2px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
+  .segmented button {
+    width: 30px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 6px;
+    background: none; color: var(--faint); cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .segmented button:hover { color: var(--text); }
+  .segmented button[aria-pressed="true"] { background: var(--active); color: var(--text); }
+
+  .menu-wrap { position: relative; }
+  .menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 200px; padding: 4px;
+    background: #1a1b1f; border: 1px solid #2c2e34; border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    transform-origin: top right; animation: pop-in 0.14s var(--ease);
+  }
+  .menu button {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 10px;
+    border: 0; border-radius: 6px; background: none; cursor: pointer; font-size: 13px;
+  }
+  .menu button:hover, .menu button:focus-visible { background: var(--active); outline: 0; }
+  .menu small { color: var(--muted); font-size: 12px; }
+  @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-4px); } }
+
+  .toolbar { height: 44px; display: flex; align-items: center; gap: 2px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .tool { min-width: 32px; height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 6px; background: none; cursor: pointer; color: var(--muted); font-size: 14px; }
+  .tool:hover { background: var(--hover); color: var(--text); }
+  .tool[aria-pressed="true"] { background: var(--active); color: var(--text); }
+  .tool b, .tool i, .tool u { font-family: Georgia, serif; font-size: 15px; }
+  .tool-comment { margin-left: auto; padding: 0 10px; font-size: 13px; font-weight: 500; }
+  .sep { width: 1px; height: 18px; background: var(--line); margin: 0 8px; }
+  .style-select { height: 30px; padding: 0 8px; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; color: var(--text); }
+  .style-select:hover { background: var(--hover); }
+
+  .canvas { overflow: auto; padding: 40px 32px 120px; }
+  .page {
+    --p-bg: #17181b; --p-text: #d9dade; --p-strong: #e7e8ea; --p-muted: #9b9ea6; --p-faint: #6f727a;
+    --p-line: #24262b; --p-fill: #1b1c20; --p-fill-hover: #1e2024; --p-border: #3a3d44; --p-callout: #1d1f24;
+    position: relative; width: 760px; max-width: 100%; min-height: 1040px; margin: 0 auto;
+    background: var(--p-bg); border: 1px solid var(--p-line); border-radius: 4px; padding: 72px 80px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.35);
+    transition: background 0.25s, border-color 0.25s, box-shadow 0.2s;
+  }
+  .page.light {
+    --p-bg: #ffffff; --p-text: #2b2d31; --p-strong: #111214; --p-muted: #5f6368; --p-faint: #8a8e96;
+    --p-line: #e3e4e8; --p-fill: #f5f6f8; --p-fill-hover: #eef0f3; --p-border: #c4c8cf; --p-callout: #f3f5f8;
+    border-color: #2a2c31;
+  }
+  .page.drop-active { box-shadow: 0 0 0 2px var(--accent-tint), 0 12px 32px rgba(0, 0, 0, 0.35); }
+  .doc-body { outline: 0; font-size: 15.5px; line-height: 1.7; color: var(--p-text); caret-color: var(--accent); transition: color 0.25s; }
+  .doc-body > * { margin: 0 0 14px; }
+  .doc-body h1 { font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; color: var(--p-strong); margin-bottom: 6px; font-weight: 650; }
+  .doc-body h2 { font-size: 19px; line-height: 1.35; color: var(--p-strong); margin-top: 32px; margin-bottom: 8px; font-weight: 600; }
+  .doc-body .meta { color: var(--p-muted); font-size: 13.5px; margin-bottom: 28px; }
+  .doc-body ul, .doc-body ol { padding-left: 24px; }
+  .doc-body blockquote { border-left: 2px solid var(--p-border); padding: 2px 0 2px 16px; color: var(--p-muted); }
+  .doc-body hr { border: 0; border-top: 1px solid var(--p-line); margin: 28px 0; }
+  .doc-body .callout { background: var(--p-callout); border: 1px solid var(--p-line); border-radius: var(--radius); padding: 12px 16px; }
+  .doc-body .checklist { list-style: none; padding-left: 0; }
+  .doc-body .checklist li { position: relative; padding-left: 28px; margin-bottom: 4px; }
+  .doc-body .checklist li::before {
+    content: ""; position: absolute; left: 0; top: 5px; width: 16px; height: 16px; border-radius: 4px;
+    border: 1.5px solid var(--p-border); cursor: pointer;
+  }
+  .doc-body .checklist li.done { color: var(--p-muted); text-decoration: line-through; text-decoration-color: var(--p-border); }
+  .doc-body .checklist li.done::before { background: var(--accent-strong) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat; border-color: var(--accent-strong); }
+  .doc-body.is-empty > p:first-child::before { content: "Start writing, or drag a widget onto the page"; color: var(--p-faint); pointer-events: none; }
+  .doc-body .just-added { animation: just-added 0.9s var(--ease); }
+  @keyframes just-added {
+    0% { opacity: 0; transform: translateY(8px); }
+    30% { opacity: 1; transform: none; box-shadow: 0 0 0 3px var(--accent-tint); }
+    100% { box-shadow: 0 0 0 3px transparent; }
+  }
+
+  .photo-row { display: flex; justify-content: center; gap: 16px; margin: 24px 0 !important; user-select: none; border-radius: var(--radius); }
+  .photo-slot {
+    position: relative; width: var(--photo); height: var(--photo); flex: none; border-radius: var(--radius);
+    border: 1px dashed var(--p-border); background: var(--p-fill); cursor: pointer; overflow: hidden;
+    display: grid; place-items: center; transition: border-color 0.15s, background 0.15s;
+  }
+  .photo-slot:hover { border-color: var(--p-muted); background: var(--p-fill-hover); }
+  .slot-empty { display: grid; justify-items: center; gap: 4px; color: var(--p-muted); font-size: 13.5px; line-height: 1.3; }
+  .slot-empty svg { width: 24px; height: 24px; color: var(--p-faint); margin-bottom: 6px; }
+  .slot-empty small { color: var(--p-faint); font-size: 12px; }
+  .photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo-slot.filled { border-style: solid; border-color: var(--p-line); }
+  .photo-slot.filled .slot-empty { display: none; }
+  .slot-remove {
+    position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: grid; place-items: center;
+    border: 0; border-radius: 6px; background: rgba(13, 14, 16, 0.8); color: #e7e8ea; cursor: pointer;
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .photo-slot:hover .slot-remove, .slot-remove:focus-visible { opacity: 1; }
+  .photo-slot.ghost {
+    border: 1.5px dashed var(--accent); background: var(--accent-tint); cursor: copy;
+    animation: ghost-in 0.2s var(--ease);
+  }
+  .photo-slot.ghost::after { content: "Place here"; color: var(--accent); font-size: 13px; font-weight: 500; }
+  @keyframes ghost-in { from { opacity: 0; width: 0; } }
+
+  .drop-line {
+    position: absolute; left: 72px; right: 72px; height: 2px; background: var(--accent); border-radius: 2px; pointer-events: none;
+    transition: top 0.08s linear; animation: line-in 0.15s var(--ease);
+  }
+  .drop-line::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  @keyframes line-in { from { opacity: 0; transform: scaleX(0.9); } }
+
+  .panel-head { height: 52px; display: flex; align-items: center; padding: 0 20px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .hint { color: var(--muted); font-size: 13px; margin: 16px 20px 4px; line-height: 1.45; }
+  .widget {
+    display: flex; align-items: center; gap: 12px; padding: 10px; margin-bottom: 4px; border-radius: var(--radius);
+    border: 1px solid transparent; cursor: grab; user-select: none; touch-action: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s var(--ease), box-shadow 0.15s, opacity 0.15s;
+  }
+  .widget:hover { background: var(--hover); border-color: var(--line); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+  .widget:active { transform: scale(0.98); box-shadow: none; }
+  .widget.is-source { opacity: 0.45; border: 1px dashed #3a3d44; background: none; transform: none; box-shadow: none; }
+  .widget-icon {
+    width: 36px; height: 36px; border-radius: 8px; background: #1d1f24; border: 1px solid var(--line);
+    display: grid; place-items: center; color: var(--text); flex: none; transition: border-color 0.15s, color 0.15s;
+  }
+  .widget:hover .widget-icon { border-color: #34373e; color: var(--accent); }
+  .widget-text { flex: 1; min-width: 0; display: grid; }
+  .widget-name { font-weight: 500; font-size: 13.5px; }
+  .widget-meta { color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .widget-grip { color: var(--faint); opacity: 0; transition: opacity 0.15s; }
+  .widget:hover .widget-grip { opacity: 1; }
+
+  .drag-ghost {
+    position: fixed; top: 0; left: 0; z-index: 50; width: 248px; pointer-events: none;
+    display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px;
+    background: #202228; border: 1px solid var(--accent); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    rotate: -2deg; scale: 1.03; transition: rotate 0.2s var(--ease), scale 0.2s var(--ease), opacity 0.2s, border-color 0.2s;
+    animation: lift 0.18s var(--ease);
+  }
+  .drag-ghost .widget-icon { color: var(--accent); border-color: #34373e; }
+  .drag-ghost .widget-meta { color: var(--accent); }
+  .drag-ghost.is-outside { opacity: 0.75; rotate: 0deg; scale: 0.96; border-color: #3a3d44; }
+  .drag-ghost.is-outside .widget-meta { color: var(--muted); }
+  .drag-ghost.returning { transition: translate 0.22s var(--ease), opacity 0.22s, scale 0.22s; opacity: 0; scale: 0.9; }
+  .drag-ghost.dropped { transition: opacity 0.15s, scale 0.15s; opacity: 0; scale: 0.85; }
+  @keyframes lift { from { rotate: 0deg; scale: 1; box-shadow: none; } }
+
+  .new-dialog {
+    width: 640px; max-width: calc(100vw - 48px); padding: 0; border: 1px solid #2c2e34; border-radius: 14px;
+    background: var(--panel); color: var(--text); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  }
+  .new-dialog[open] { animation: pop-in 0.18s var(--ease); }
+  .new-dialog::backdrop { background: rgba(5, 6, 8, 0.6); }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 4px 24px; }
+  .dialog-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+  .dialog-sub { margin: 0 24px 18px; color: var(--muted); font-size: 13px; }
+  .templates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 24px 24px; }
+  .template {
+    border: 1px solid var(--line); border-radius: 10px; background: none; padding: 10px; text-align: left;
+    cursor: pointer; font-size: 13px; font-weight: 500; transition: border-color 0.15s, background 0.15s, transform 0.15s var(--ease);
+  }
+  .template:hover, .template:focus-visible { background: var(--hover); border-color: var(--accent); transform: translateY(-2px); outline: 0; }
+  .thumb { aspect-ratio: 3 / 4; border-radius: 6px; background: #1c1d21; border: 1px solid var(--line); margin-bottom: 10px; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .thumb i { display: block; height: 4px; border-radius: 2px; background: #33363d; }
+  .thumb i.h { width: 60%; height: 7px; background: #4a4e57; margin-bottom: 4px; }
+  .thumb i.s { width: 70%; }
+  .thumb .sq { display: flex; gap: 6px; justify-content: center; margin: 4px 0; }
+  .thumb .sq b { width: 34%; aspect-ratio: 1; border-radius: 3px; background: #33363d; }
+  .template small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 60; translate: -50% 0; padding: 10px 16px; border-radius: 10px;
+    background: #24262c; border: 1px solid #33363d; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); font-size: 13px;
+    animation: toast-in 0.2s var(--ease);
+  }
+  @keyframes toast-in { from { opacity: 0; translate: -50% 8px; } }
+
+  @media (max-width: 1180px) { body { grid-template-columns: 232px 1fr 256px; } .crumb { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<aside class="panel panel-left" aria-label="Files">
+  <button class="account" type="button" aria-label="Account: Alex Rivera, Personal workspace">
+    <span class="avatar">AR</span>
+    <span class="account-text"><span class="account-name">Alex Rivera</span><span class="account-meta">Personal workspace</span></span>
+    <span data-icon="updown"></span>
+  </button>
+  <button class="new-doc" id="new-doc" data-icon="plus">New document</button>
+  <label class="search" data-icon="search">
+    <input id="file-search" type="search" placeholder="Search files" aria-label="Search files">
+  </label>
+  <div class="panel-scroll">
+    <div class="section-label">Files</div>
+    <nav id="file-tree"></nav>
+  </div>
+</aside>
+
+<main class="center">
+  <header class="topbar">
+    <span class="crumb" id="crumb"></span>
+    <input class="title-input" id="title-input" aria-label="Document title">
+    <span class="status" id="status" role="status">Saved</span>
+    <div class="segmented" role="group" aria-label="Page appearance">
+      <button type="button" data-page-theme="dark" aria-pressed="true" aria-label="Dark page" title="Dark page" data-icon="moon"></button>
+      <button type="button" data-page-theme="light" aria-pressed="false" aria-label="Light page" title="Light page" data-icon="sun"></button>
+    </div>
+    <div class="menu-wrap">
+      <button class="btn" type="button" id="export-button" aria-haspopup="menu" aria-expanded="false" data-icon="export">Export</button>
+      <div class="menu" id="export-menu" role="menu" hidden>
+        <button role="menuitem" data-export="PDF">PDF document <small>.pdf</small></button>
+        <button role="menuitem" data-export="Word">Word document <small>.docx</small></button>
+        <button role="menuitem" data-export="Markdown">Markdown <small>.md</small></button>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="button">Share</button>
+  </header>
+  <div class="toolbar" role="toolbar" aria-label="Formatting">
+    <button class="tool" data-cmd="undo" aria-label="Undo" data-icon="undo"></button>
+    <button class="tool" data-cmd="redo" aria-label="Redo" data-icon="redo"></button>
+    <span class="sep"></span>
+    <select class="style-select" id="style-select" aria-label="Text style">
+      <option value="p">Normal text</option>
+      <option value="h1">Title</option>
+      <option value="h2">Heading</option>
+      <option value="blockquote">Quote</option>
+    </select>
+    <span class="sep"></span>
+    <button class="tool" data-cmd="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button>
+    <button class="tool" data-cmd="italic" aria-label="Italic" aria-pressed="false"><i>I</i></button>
+    <button class="tool" data-cmd="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
+    <span class="sep"></span>
+    <button class="tool" data-cmd="insertUnorderedList" aria-label="Bulleted list" data-icon="list"></button>
+    <button class="tool" data-cmd="insertOrderedList" aria-label="Numbered list" data-icon="numbers"></button>
+    <button class="tool tool-comment" type="button" data-icon="comment">Comment</button>
+  </div>
+  <div class="canvas" id="canvas">
+    <article class="page" id="page">
+      <div class="drop-line" id="drop-line" hidden></div>
+      <div class="doc-body" id="doc-body" contenteditable="true" spellcheck="false" aria-label="Document"></div>
+    </article>
+  </div>
+</main>
+
+<aside class="panel panel-right" aria-label="Widgets">
+  <div class="panel-head">Widgets</div>
+  <p class="hint">Drag a widget onto the page. Click it, or press Enter, to add it below the cursor.</p>
+  <div class="panel-scroll" id="widgets">
+    <div class="section-label">Media</div>
+    <div class="widget" role="button" tabindex="0" data-widget="photo">
+      <span class="widget-icon" data-icon="image"></span>
+      <span class="widget-text"><span class="widget-name">Photo</span><span class="widget-meta">Square, centered. Drop on a photo to place two side by side.</span></span>
+      <span class="widget-grip" data-icon="grip"></span>
+    </div>
+    <div class="section-label">Text</div>
+    <div class="widget" role="button" tabindex="0" data-widget="heading">
+      <span class="widget-icon" data-icon="heading"></span>
+      <span class="widget-text"><span class="widget-name">Heading</span><span class="widget-meta">Start a new section</span></span>
+      <span class="widget-grip" data-icon="grip"></span>
+    </div>
+    <div class="widget" role="button" tabindex="0" data-widget="checklist">
+      <span class="widget-icon" data-icon="check"></span>
+      <span class="widget-text"><span class="widget-name">Checklist</span><span class="widget-meta">Tasks you can tick off</span></span>
+      <span class="widget-grip" data-icon="grip"></span>
+    </div>
+    <div class="widget" role="button" tabindex="0" data-widget="callout">
+      <span class="widget-icon" data-icon="callout"></span>
+      <span class="widget-text"><span class="widget-name">Callout</span><span class="widget-meta">Highlight a note</span></span>
+      <span class="widget-grip" data-icon="grip"></span>
+    </div>
+    <div class="widget" role="button" tabindex="0" data-widget="quote">
+      <span class="widget-icon" data-icon="quote"></span>
+      <span class="widget-text"><span class="widget-name">Quote</span><span class="widget-meta">Set apart a passage</span></span>
+      <span class="widget-grip" data-icon="grip"></span>
+    </div>
+    <div class="section-label">Layout</div>
+    <div class="widget" role="button" tabindex="0" data-widget="divider">
+      <span class="widget-icon" data-icon="divider"></span>
+      <span class="widget-text"><span class="widget-name">Divider</span><span class="widget-meta">Separate sections</span></span>
+      <span class="widget-grip" data-icon="grip"></span>
+    </div>
+  </div>
+</aside>
+
+<dialog class="new-dialog" id="new-dialog" aria-labelledby="new-dialog-title">
+  <div class="dialog-head">
+    <h2 id="new-dialog-title">New document</h2>
+    <button class="tool" type="button" id="close-dialog" aria-label="Close" data-icon="x"></button>
+  </div>
+  <p class="dialog-sub">Start from a blank page or a template.</p>
+  <div class="templates" id="templates"></div>
+</dialog>
+
+<input type="file" id="file-input" accept="image/*" hidden>
+
+<script>
+const ICONS = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  updown: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+  image: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><circle cx="9" cy="9" r="1.5"/><path d="M20.5 15l-5-5-11 10.5"/>',
+  heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
+  check: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12l3 3 5-6"/>',
+  callout: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 9v4M12 16h.01"/>',
+  quote: '<path d="M6 17c2-1 3-3 3-6V7H5v4h4M15 17c2-1 3-3 3-6V7h-4v4h4"/>',
+  divider: '<path d="M4 12h16"/><path d="M8 7h8M8 17h8" opacity=".45"/>',
+  grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+  x: '<path d="M7 7l10 10M17 7L7 17"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',
+  numbers: '<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 14.5a1.5 1.5 0 1 1 2.5 1.2L4 18.5h3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  export: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>',
+  comment: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
+};
+const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+const photoSlot = () => `<div class="photo-slot" tabindex="0" role="button" aria-label="Upload photo"><div class="slot-empty">${svg('image')}<span>Upload photo</span><small>280 × 280</small></div><button class="slot-remove" aria-label="Remove photo">${svg('x')}</button></div>`;
+const photoRow = (count = 1) => `<div class="photo-row" contenteditable="false">${photoSlot().repeat(count)}</div>`;
+
+const WIDGETS = {
+  photo: { html: () => photoRow(), selectable: false },
+  heading: { html: () => '<h2>New section</h2>', selectable: true },
+  checklist: { html: () => '<ul class="checklist"><li>New task</li></ul>', selectable: true },
+  callout: { html: () => '<div class="callout">Add a note</div>', selectable: true },
+  quote: { html: () => '<blockquote>Quoted text</blockquote>', selectable: true },
+  divider: { html: () => '<hr contenteditable="false">', selectable: false },
+};
+
+const TEMPLATES = [
+  { name: 'Blank', note: 'Empty page', thumb: '', html: () => '<p><br></p>' },
+  { name: 'Meeting notes', note: 'Agenda and actions', thumb: '<i class="h"></i><i class="s"></i><i></i><i class="s"></i><i></i>', html: () =>
+    '<h1>Meeting notes</h1><p class="meta">Date · Attendees</p><h2>Agenda</h2><ul><li>Topic</li></ul><h2>Decisions</h2><p><br></p><h2>Action items</h2><ul class="checklist"><li>Owner — task</li></ul>' },
+  { name: 'Project brief', note: 'Goals and timeline', thumb: '<i class="h"></i><i></i><i></i><i class="s"></i><i></i>', html: () =>
+    '<h1>Project brief</h1><p class="meta">Owner · Target date</p><h2>Summary</h2><p>What we are doing and why.</p><h2>Goals</h2><ul><li>Goal</li></ul><h2>Timeline</h2><p><br></p>' },
+  { name: 'Photo report', note: 'Photos side by side', thumb: '<i class="h"></i><i class="s"></i><span class="sq"><b></b><b></b></span><i></i>', html: () =>
+    `<h1>Photo report</h1><p class="meta">Location · Date</p><p>Short description of what the photos show.</p>${photoRow(2)}<p><br></p>` },
+];
+
+const docs = [
+  { id: 'site', folder: 'Projects', title: 'Site visit — Harbor Street', html:
+    '<h1>Site visit — Harbor Street</h1><p class="meta">Thursday, 12 December · Sample document</p>' +
+    '<p>Walkthrough of the ground floor ahead of the renovation kickoff. The photos below record the current state of the entrance.</p>' +
+    `<h2>Entrance</h2>${photoRow()}<p>The door frame is in good condition. Lighting at the entrance needs to be replaced before handover.</p>` +
+    '<h2>Next steps</h2><ul class="checklist"><li class="done">Confirm measurements with the contractor</li><li>Order sample tiles</li><li>Share this report with the client</li></ul>' },
+  { id: 'brand', folder: 'Projects', title: 'Brand refresh brief', html: TEMPLATES[2].html() },
+  { id: 'launch', folder: 'Projects', title: 'Launch checklist', html:
+    '<h1>Launch checklist</h1><ul class="checklist"><li>Final copy review</li><li>Press kit</li><li>Go-live</li></ul>' },
+  { id: 'reading', folder: 'Personal', title: 'Reading notes', html: '<h1>Reading notes</h1><p>Notes go here.</p>' },
+];
+
+const $ = id => document.getElementById(id);
+const docBody = $('doc-body'), page = $('page'), canvas = $('canvas'), dropLine = $('drop-line');
+const state = { activeId: null, dragged: null, insertBefore: null, ghost: null, ghostKey: '', caretBlock: null, uploadSlot: null, saveTimer: 0, toastTimer: 0 };
+const drag = { widget: null, active: false, ghost: null, x: 0, y: 0, startX: 0, startY: 0, offsetX: 0, offsetY: 0, inside: false, frame: 0 };
+const activeDoc = () => docs.find(d => d.id === state.activeId);
+
+document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', svg(el.dataset.icon)));
+
+function renderTemplates() {
+  $('templates').innerHTML = TEMPLATES.map((t, i) =>
+    `<button class="template" data-template="${i}"><div class="thumb">${t.thumb}</div>${t.name}<small>${t.note}</small></button>`).join('');
+}
+
+function renderTree() {
+  const query = $('file-search').value.trim().toLowerCase();
+  const folders = [...new Set(docs.map(d => d.folder))];
+  const html = folders.map(folder => {
+    const files = docs.filter(d => d.folder === folder && d.title.toLowerCase().includes(query));
+    if (!files.length) return '';
+    const rows = files.map(d =>
+      `<button class="file" data-doc="${d.id}" aria-current="${d.id === state.activeId}">${svg('file')}<span>${escapeHtml(d.title || 'Untitled')}</span></button>`).join('');
+    return `<details open><summary><span class="chev">${svg('chev')}</span>${svg('folder')}${folder}</summary>${rows}</details>`;
+  }).join('');
+  $('file-tree').innerHTML = html || '<p class="empty-note">No files match.</p>';
+}
+
+function escapeHtml(text) {
+  const el = document.createElement('span');
+  el.textContent = text;
+  return el.innerHTML;
+}
+
+function showToast(message) {
+  document.querySelector('.toast')?.remove();
+  const toast = Object.assign(document.createElement('div'), { className: 'toast', textContent: message });
+  toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => toast.remove(), 2400);
+}
+
+function openDoc(id) {
+  saveDoc();
+  state.activeId = id;
+  const doc = activeDoc();
+  docBody.innerHTML = doc.html;
+  $('title-input').value = doc.title;
+  $('crumb').textContent = `${doc.folder} /`;
+  state.caretBlock = null;
+  refreshEmpty();
+  renderTree();
+  canvas.scrollTop = 0;
+}
+
+function saveDoc() {
+  const doc = activeDoc();
+  if (doc) doc.html = docBody.innerHTML;
+}
+
+function createDoc(title, html) {
+  const doc = { id: `doc-${Date.now()}`, folder: 'Drafts', title, html };
+  docs.unshift(doc);
+  openDoc(doc.id);
+  docBody.focus();
+}
+
+function markChanged() {
+  refreshEmpty();
+  $('status').textContent = 'Saving…';
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(() => { saveDoc(); $('status').textContent = 'Saved'; }, 600);
+}
+
+function refreshEmpty() {
+  const empty = !docBody.textContent.trim() && !docBody.querySelector('.photo-row, hr');
+  docBody.classList.toggle('is-empty', empty);
+}
+
+function fromHtml(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  return template.content.firstElementChild;
+}
+
+function flash(element) {
+  element.classList.add('just-added');
+  element.addEventListener('animationend', () => element.classList.remove('just-added'), { once: true });
+}
+
+function insertBlock(type, before) {
+  const block = fromHtml(WIDGETS[type].html());
+  docBody.insertBefore(block, before);
+  if (!block.nextElementSibling) docBody.appendChild(fromHtml('<p><br></p>'));
+  if (WIDGETS[type].selectable) selectContents(block);
+  block.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  flash(block);
+  markChanged();
+}
+
+function selectContents(node) {
+  docBody.focus({ preventScroll: true });
+  const range = document.createRange();
+  range.selectNodeContents(node.querySelector('li') || node);
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+function topLevelBlock(node) {
+  while (node && node.parentNode !== docBody) node = node.parentNode;
+  return node;
+}
+
+function blockAfterCaret() {
+  const block = state.caretBlock;
+  if (!block || !docBody.contains(block)) return null;
+  const isEmptyLine = block.tagName === 'P' && !block.textContent.trim();
+  return isEmptyLine ? block : block.nextElementSibling;
+}
+
+function realSlots(row) {
+  return row.querySelectorAll('.photo-slot:not(.ghost)');
+}
+
+function showGhost(row, side) {
+  const key = `${[...docBody.children].indexOf(row)}-${side}`;
+  if (state.ghostKey === key) return;
+  clearGhost();
+  const ghost = fromHtml('<div class="photo-slot ghost"></div>');
+  side === 'left' ? row.prepend(ghost) : row.append(ghost);
+  state.ghost = ghost;
+  state.ghostKey = key;
+}
+
+function clearGhost() {
+  state.ghost?.remove();
+  state.ghost = null;
+  state.ghostKey = '';
+}
+
+function showLine(x, y) {
+  const blocks = [...docBody.children];
+  const next = blocks.find(b => y < b.getBoundingClientRect().top + b.offsetHeight / 2) || null;
+  const prev = next ? next.previousElementSibling : blocks.at(-1);
+  const prevBottom = prev?.getBoundingClientRect().bottom;
+  const nextTop = next?.getBoundingClientRect().top;
+  const lineY = prev && next ? (prevBottom + nextTop) / 2 : next ? nextTop - 8 : prev ? prevBottom + 8 : docBody.getBoundingClientRect().top;
+  state.insertBefore = next;
+  dropLine.style.top = `${lineY - page.getBoundingClientRect().top - 1}px`;
+  dropLine.hidden = false;
+}
+
+function updateDropTarget(x, y) {
+  const row = state.dragged === 'photo' && document.elementFromPoint(x, y)?.closest('.photo-row');
+  if (row && realSlots(row).length === 1) {
+    dropLine.hidden = true;
+    const rect = row.getBoundingClientRect();
+    showGhost(row, x < rect.left + rect.width / 2 ? 'left' : 'right');
+    return;
+  }
+  clearGhost();
+  showLine(x, y);
+}
+
+function clearDropTarget() {
+  clearGhost();
+  dropLine.hidden = true;
+  page.classList.remove('drop-active');
+}
+
+function commitDrop() {
+  if (state.ghost) {
+    const slot = fromHtml(photoSlot());
+    state.ghost.replaceWith(slot);
+    state.ghost = null;
+    flash(slot);
+    markChanged();
+    return;
+  }
+  insertBlock(state.dragged, state.insertBefore);
+}
+
+function startDrag() {
+  const rect = drag.widget.getBoundingClientRect();
+  drag.active = true;
+  drag.offsetX = drag.startX - rect.left;
+  drag.offsetY = drag.startY - rect.top;
+  drag.ghost = fromHtml(`<div class="drag-ghost">${drag.widget.querySelector('.widget-icon').outerHTML}<span class="widget-text"><span class="widget-name">${drag.widget.querySelector('.widget-name').textContent}</span><span class="widget-meta"></span></span></div>`);
+  document.body.append(drag.ghost);
+  drag.widget.classList.add('is-source');
+  document.body.classList.add('is-dragging');
+  state.dragged = drag.widget.dataset.widget;
+  drag.frame = requestAnimationFrame(autoScroll);
+}
+
+function trackDrag() {
+  drag.ghost.style.translate = `${drag.x - drag.offsetX}px ${drag.y - drag.offsetY}px`;
+  const rect = canvas.getBoundingClientRect();
+  drag.inside = drag.x > rect.left && drag.x < rect.right && drag.y > rect.top && drag.y < rect.bottom;
+  drag.ghost.classList.toggle('is-outside', !drag.inside);
+  page.classList.toggle('drop-active', drag.inside);
+  if (drag.inside) updateDropTarget(drag.x, drag.y);
+  else { clearGhost(); dropLine.hidden = true; }
+  const hint = !drag.inside ? 'Drag onto the page' : state.ghost ? 'Release to place side by side' : 'Release to insert here';
+  drag.ghost.querySelector('.widget-meta').textContent = hint;
+}
+
+function autoScroll() {
+  if (!drag.active) return;
+  const rect = canvas.getBoundingClientRect();
+  const edge = 72;
+  const distance = drag.y < rect.top + edge ? drag.y - rect.top - edge : drag.y > rect.bottom - edge ? drag.y - rect.bottom + edge : 0;
+  if (distance && drag.inside) {
+    canvas.scrollTop += Math.max(-18, Math.min(18, distance / 4));
+    trackDrag();
+  }
+  drag.frame = requestAnimationFrame(autoScroll);
+}
+
+function endDrag(shouldDrop) {
+  const ghost = drag.ghost;
+  if (shouldDrop && drag.inside) {
+    commitDrop();
+    ghost.classList.add('dropped');
+  } else {
+    const home = drag.widget.getBoundingClientRect();
+    ghost.classList.add('returning');
+    ghost.style.translate = `${home.left}px ${home.top}px`;
+  }
+  setTimeout(() => ghost.remove(), 240);
+  cancelAnimationFrame(drag.frame);
+  clearDropTarget();
+  drag.widget.classList.remove('is-source');
+  document.body.classList.remove('is-dragging');
+  Object.assign(drag, { widget: null, active: false, ghost: null, inside: false });
+  state.dragged = null;
+}
+
+function fillSlot(slot, file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    slot.querySelector('img')?.remove();
+    slot.insertAdjacentHTML('afterbegin', `<img alt="${escapeHtml(file.name)}" src="${reader.result}">`);
+    slot.classList.add('filled');
+    slot.setAttribute('aria-label', 'Replace photo');
+    markChanged();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeSlot(slot) {
+  const row = slot.parentElement;
+  slot.remove();
+  if (!realSlots(row).length) row.remove();
+  markChanged();
+}
+
+function syncToolbar() {
+  ['bold', 'italic', 'underline'].forEach(cmd =>
+    document.querySelector(`[data-cmd="${cmd}"]`).setAttribute('aria-pressed', document.queryCommandState(cmd)));
+  const tag = state.caretBlock?.tagName.toLowerCase();
+  $('style-select').value = ['h1', 'h2', 'blockquote'].includes(tag) ? tag : 'p';
+}
+
+function setExportMenu(open) {
+  $('export-menu').hidden = !open;
+  $('export-button').setAttribute('aria-expanded', open);
+  if (open) $('export-menu').querySelector('button').focus();
+}
+
+const widgetList = $('widgets');
+widgetList.addEventListener('pointerdown', event => {
+  const widget = event.target.closest('[data-widget]');
+  if (!widget || event.button !== 0) return;
+  event.preventDefault();
+  widget.setPointerCapture(event.pointerId);
+  Object.assign(drag, { widget, active: false, startX: event.clientX, startY: event.clientY });
+});
+widgetList.addEventListener('pointermove', event => {
+  if (!drag.widget) return;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  if (!drag.active && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 4) return;
+  if (!drag.active) startDrag();
+  trackDrag();
+});
+widgetList.addEventListener('pointerup', () => {
+  if (!drag.widget) return;
+  if (drag.active) return endDrag(true);
+  insertBlock(drag.widget.dataset.widget, blockAfterCaret());
+  drag.widget = null;
+});
+widgetList.addEventListener('pointercancel', () => drag.active ? endDrag(false) : (drag.widget = null));
+widgetList.addEventListener('keydown', event => {
+  const widget = event.target.closest('[data-widget]');
+  if (widget && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    insertBlock(widget.dataset.widget, blockAfterCaret());
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (drag.active) endDrag(false);
+  if (!$('export-menu').hidden) { setExportMenu(false); $('export-button').focus(); }
+});
+
+docBody.addEventListener('click', event => {
+  const remove = event.target.closest('.slot-remove');
+  if (remove) return removeSlot(remove.closest('.photo-slot'));
+  const slot = event.target.closest('.photo-slot:not(.ghost)');
+  if (slot) {
+    state.uploadSlot = slot;
+    $('file-input').click();
+    return;
+  }
+  const task = event.target.closest('.checklist li');
+  if (task && event.offsetX < 22) {
+    task.classList.toggle('done');
+    markChanged();
+  }
+});
+docBody.addEventListener('keydown', event => {
+  const slot = event.target.closest?.('.photo-slot');
+  if (slot && event.target === slot && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    state.uploadSlot = slot;
+    $('file-input').click();
+  }
+});
+docBody.addEventListener('input', markChanged);
+docBody.addEventListener('drop', event => event.preventDefault());
+
+$('file-input').addEventListener('change', event => {
+  const file = event.target.files[0];
+  if (file && state.uploadSlot) fillSlot(state.uploadSlot, file);
+  event.target.value = '';
+});
+
+document.addEventListener('selectionchange', () => {
+  const anchor = getSelection().anchorNode;
+  if (!anchor || !docBody.contains(anchor) || anchor === docBody) return;
+  state.caretBlock = topLevelBlock(anchor);
+  syncToolbar();
+});
+
+document.querySelector('.toolbar').addEventListener('mousedown', event => {
+  if (event.target.closest('.tool')) event.preventDefault();
+});
+document.querySelector('.toolbar').addEventListener('click', event => {
+  const tool = event.target.closest('[data-cmd]');
+  if (!tool) return;
+  document.execCommand(tool.dataset.cmd);
+  syncToolbar();
+  markChanged();
+});
+$('style-select').addEventListener('change', event => {
+  if (state.caretBlock) selectContents(state.caretBlock);
+  document.execCommand('formatBlock', false, event.target.value);
+  markChanged();
+});
+
+document.querySelector('.segmented').addEventListener('click', event => {
+  const button = event.target.closest('[data-page-theme]');
+  if (!button) return;
+  page.classList.toggle('light', button.dataset.pageTheme === 'light');
+  document.querySelectorAll('[data-page-theme]').forEach(b => b.setAttribute('aria-pressed', b === button));
+});
+
+$('export-button').addEventListener('click', () => setExportMenu($('export-menu').hidden));
+$('export-menu').addEventListener('click', event => {
+  const item = event.target.closest('[data-export]');
+  if (!item) return;
+  setExportMenu(false);
+  showToast(`${item.dataset.export} export isn't connected in this draft`);
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.menu-wrap')) setExportMenu(false);
+});
+
+$('title-input').addEventListener('input', event => {
+  activeDoc().title = event.target.value;
+  renderTree();
+  markChanged();
+});
+$('file-search').addEventListener('input', renderTree);
+$('file-tree').addEventListener('click', event => {
+  const file = event.target.closest('[data-doc]');
+  if (file) openDoc(file.dataset.doc);
+});
+
+const newDialog = $('new-dialog');
+$('new-doc').addEventListener('click', () => newDialog.showModal());
+$('close-dialog').addEventListener('click', () => newDialog.close());
+newDialog.addEventListener('click', event => {
+  if (event.target === newDialog) newDialog.close();
+  const button = event.target.closest('[data-template]');
+  if (!button) return;
+  const template = TEMPLATES[button.dataset.template];
+  newDialog.close();
+  createDoc(template.name === 'Blank' ? 'Untitled' : template.name, template.html());
+});
+
+renderTemplates();
+openDoc('site');
+</script>
+</body>
+</html>

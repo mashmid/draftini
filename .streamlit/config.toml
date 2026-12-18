@@ -1,0 +1,13 @@
+[theme]
+base = "dark"
+backgroundColor = "#0d0e10"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
