@@ -37,18 +37,19 @@
   button, input, select { font: inherit; color: inherit; }
   svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [dir="rtl"] .chev svg, [dir="rtl"] [data-cmd="undo"] svg, [dir="rtl"] [data-cmd="redo"] svg { scale: -1 1; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-thumb { background: #2a2c31; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
 
   .panel { background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
-  .panel-left { border-right: 1px solid var(--line); }
-  .panel-right { border-left: 1px solid var(--line); }
+  .panel-left { border-inline-end: 1px solid var(--line); }
+  .panel-right { border-inline-start: 1px solid var(--line); }
   .panel-scroll { overflow-y: auto; padding: 0 12px 16px; flex: 1; }
   .section-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 20px 8px 8px; }
 
   .account {
     display: flex; align-items: center; gap: 10px; margin: 8px 8px 4px; padding: 8px; border: 0; border-radius: var(--radius);
-    background: none; cursor: pointer; text-align: left;
+    background: none; cursor: pointer; text-align: start;
   }
   .account:hover { background: var(--hover); }
   .avatar {
@@ -83,8 +84,8 @@
   summary .chev { transition: transform 0.15s; color: var(--faint); }
   details[open] summary .chev { transform: rotate(90deg); }
   .file {
-    display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px 0 30px;
-    border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding-block: 0; padding-inline: 30px 8px;
+    border: 0; border-radius: 6px; background: none; text-align: start; cursor: pointer; font-size: 13px;
   }
   .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .file svg { color: var(--faint); }
@@ -94,12 +95,12 @@
   .empty-note { color: var(--muted); font-size: 13px; padding: 4px 8px; }
 
   .center { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; min-height: 0; }
-  .topbar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .topbar { height: 52px; display: flex; align-items: center; gap: 10px; padding-inline: 20px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
   .crumb { color: var(--muted); font-size: 13px; white-space: nowrap; }
   .title-input { flex: 1; min-width: 0; background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; font-size: 14px; font-weight: 500; }
   .title-input:hover { border-color: var(--line); }
   .title-input:focus { outline: 0; border-color: #3a3d44; }
-  .status { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin-right: 4px; }
+  .status { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin-inline-end: 4px; }
   .btn {
     display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--radius);
     border: 1px solid #30333a; background: var(--hover); cursor: pointer; font-weight: 500; white-space: nowrap;
@@ -120,9 +121,9 @@
 
   .menu-wrap { position: relative; }
   .menu {
-    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 200px; padding: 4px;
+    position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 20; min-width: 200px; padding: 4px;
     background: #1a1b1f; border: 1px solid #2c2e34; border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    transform-origin: top right; animation: pop-in 0.14s var(--ease);
+    transform-origin: top; animation: pop-in 0.14s var(--ease);
   }
   .menu button {
     display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 10px;
@@ -132,12 +133,12 @@
   .menu small { color: var(--muted); font-size: 12px; }
   @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(-4px); } }
 
-  .toolbar { height: 44px; display: flex; align-items: center; gap: 2px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .toolbar { height: 44px; display: flex; align-items: center; gap: 2px; padding-inline: 16px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
   .tool { min-width: 32px; height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 6px; background: none; cursor: pointer; color: var(--muted); font-size: 14px; }
   .tool:hover { background: var(--hover); color: var(--text); }
   .tool[aria-pressed="true"] { background: var(--active); color: var(--text); }
   .tool b, .tool i, .tool u { font-family: Georgia, serif; font-size: 15px; }
-  .tool-comment { margin-left: auto; padding: 0 10px; font-size: 13px; font-weight: 500; }
+  .tool-comment { margin-inline-start: auto; padding: 0 10px; font-size: 13px; font-weight: 500; }
   .sep { width: 1px; height: 18px; background: var(--line); margin: 0 8px; }
   .style-select { height: 30px; padding: 0 8px; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; color: var(--text); }
   .style-select:hover { background: var(--hover); }
@@ -162,19 +163,19 @@
   .doc-body h1 { font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; color: var(--p-strong); margin-bottom: 6px; font-weight: 650; }
   .doc-body h2 { font-size: 19px; line-height: 1.35; color: var(--p-strong); margin-top: 32px; margin-bottom: 8px; font-weight: 600; }
   .doc-body .meta { color: var(--p-muted); font-size: 13.5px; margin-bottom: 28px; }
-  .doc-body ul, .doc-body ol { padding-left: 24px; }
-  .doc-body blockquote { border-left: 2px solid var(--p-border); padding: 2px 0 2px 16px; color: var(--p-muted); }
+  .doc-body ul, .doc-body ol { padding-inline-start: 24px; }
+  .doc-body blockquote { border-inline-start: 2px solid var(--p-border); padding-block: 2px; padding-inline-start: 16px; color: var(--p-muted); }
   .doc-body hr { border: 0; border-top: 1px solid var(--p-line); margin: 28px 0; }
   .doc-body .callout { background: var(--p-callout); border: 1px solid var(--p-line); border-radius: var(--radius); padding: 12px 16px; }
-  .doc-body .checklist { list-style: none; padding-left: 0; }
-  .doc-body .checklist li { position: relative; padding-left: 28px; margin-bottom: 4px; }
+  .doc-body .checklist { list-style: none; padding-inline-start: 0; }
+  .doc-body .checklist li { position: relative; padding-inline-start: 28px; margin-bottom: 4px; }
   .doc-body .checklist li::before {
-    content: ""; position: absolute; left: 0; top: 5px; width: 16px; height: 16px; border-radius: 4px;
+    content: ""; position: absolute; inset-inline-start: 0; top: 5px; width: 16px; height: 16px; border-radius: 4px;
     border: 1.5px solid var(--p-border); cursor: pointer;
   }
   .doc-body .checklist li.done { color: var(--p-muted); text-decoration: line-through; text-decoration-color: var(--p-border); }
   .doc-body .checklist li.done::before { background: var(--accent-strong) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat; border-color: var(--accent-strong); }
-  .doc-body.is-empty > p:first-child::before { content: "Start writing, or drag a widget onto the page"; color: var(--p-faint); pointer-events: none; }
+  .doc-body.is-empty > p:first-child::before { content: var(--placeholder); color: var(--p-faint); pointer-events: none; }
   .doc-body .just-added { animation: just-added 0.9s var(--ease); }
   @keyframes just-added {
     0% { opacity: 0; transform: translateY(8px); }
@@ -182,7 +183,7 @@
     100% { box-shadow: 0 0 0 3px transparent; }
   }
 
-  .photo-row { display: flex; justify-content: center; gap: 16px; margin: 24px 0 !important; user-select: none; border-radius: var(--radius); }
+  .photo-row { direction: ltr; display: flex; justify-content: center; gap: 16px; margin: 24px 0 !important; user-select: none; border-radius: var(--radius); }
   .photo-slot {
     position: relative; width: var(--photo); height: var(--photo); flex: none; border-radius: var(--radius);
     border: 1px dashed var(--p-border); background: var(--p-fill); cursor: pointer; overflow: hidden;
@@ -196,7 +197,7 @@
   .photo-slot.filled { border-style: solid; border-color: var(--p-line); }
   .photo-slot.filled .slot-empty { display: none; }
   .slot-remove {
-    position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: grid; place-items: center;
+    position: absolute; top: 8px; inset-inline-end: 8px; width: 28px; height: 28px; display: grid; place-items: center;
     border: 0; border-radius: 6px; background: rgba(13, 14, 16, 0.8); color: #e7e8ea; cursor: pointer;
     opacity: 0; transition: opacity 0.15s;
   }
@@ -205,14 +206,14 @@
     border: 1.5px dashed var(--accent); background: var(--accent-tint); cursor: copy;
     animation: ghost-in 0.2s var(--ease);
   }
-  .photo-slot.ghost::after { content: "Place here"; color: var(--accent); font-size: 13px; font-weight: 500; }
+  .photo-slot.ghost::after { content: attr(data-label); color: var(--accent); font-size: 13px; font-weight: 500; }
   @keyframes ghost-in { from { opacity: 0; width: 0; } }
 
   .drop-line {
     position: absolute; left: 72px; right: 72px; height: 2px; background: var(--accent); border-radius: 2px; pointer-events: none;
     transition: top 0.08s linear; animation: line-in 0.15s var(--ease);
   }
-  .drop-line::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .drop-line::before { content: ""; position: absolute; inset-inline-start: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   @keyframes line-in { from { opacity: 0; transform: scaleX(0.9); } }
 
   .panel-head { height: 52px; display: flex; align-items: center; padding: 0 20px; font-weight: 600; border-bottom: 1px solid var(--line); }
@@ -257,12 +258,12 @@
   }
   .new-dialog[open] { animation: pop-in 0.18s var(--ease); }
   .new-dialog::backdrop { background: rgba(5, 6, 8, 0.6); }
-  .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 4px 24px; }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; padding-block: 18px 4px; padding-inline: 24px 20px; }
   .dialog-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .dialog-sub { margin: 0 24px 18px; color: var(--muted); font-size: 13px; }
   .templates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 24px 24px; }
   .template {
-    border: 1px solid var(--line); border-radius: 10px; background: none; padding: 10px; text-align: left;
+    border: 1px solid var(--line); border-radius: 10px; background: none; padding: 10px; text-align: start;
     cursor: pointer; font-size: 13px; font-weight: 500; transition: border-color 0.15s, background 0.15s, transform 0.15s var(--ease);
   }
   .template:hover, .template:focus-visible { background: var(--hover); border-color: var(--accent); transform: translateY(-2px); outline: 0; }
@@ -273,6 +274,11 @@
   .thumb .sq { display: flex; gap: 6px; justify-content: center; margin: 4px 0; }
   .thumb .sq b { width: 34%; aspect-ratio: 1; border-radius: 3px; background: #33363d; }
   .template small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+
+  .sidebar-foot { border-top: 1px solid var(--line); padding: 8px 12px; }
+  .lang { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; border-radius: var(--radius); color: var(--faint); }
+  .lang:hover { background: var(--hover); }
+  .lang select { flex: 1; height: 100%; background: none; border: 0; outline: 0; cursor: pointer; color: var(--text); font-size: 13px; }
 
   .toast {
     position: fixed; left: 50%; bottom: 24px; z-index: 60; translate: -50% 0; padding: 10px 16px; border-radius: 10px;
@@ -287,103 +293,111 @@
 </head>
 <body>
 
-<aside class="panel panel-left" aria-label="Files">
-  <button class="account" type="button" aria-label="Account: Alex Rivera, Personal workspace">
+<aside class="panel panel-left" data-i18n-attr="aria-label:files">
+  <button class="account" type="button" data-i18n-attr="aria-label:accountLabel">
     <span class="avatar">AR</span>
-    <span class="account-text"><span class="account-name">Alex Rivera</span><span class="account-meta">Personal workspace</span></span>
+    <span class="account-text"><span class="account-name">Alex Rivera</span><span class="account-meta" data-i18n="workspace"></span></span>
     <span data-icon="updown"></span>
   </button>
-  <button class="new-doc" id="new-doc" data-icon="plus">New document</button>
+  <button class="new-doc" id="new-doc" data-icon="plus"><span data-i18n="newDoc"></span></button>
   <label class="search" data-icon="search">
-    <input id="file-search" type="search" placeholder="Search files" aria-label="Search files">
+    <input id="file-search" type="search" dir="auto" data-i18n-attr="placeholder:searchFiles;aria-label:searchFiles">
   </label>
   <div class="panel-scroll">
-    <div class="section-label">Files</div>
+    <div class="section-label" data-i18n="files"></div>
     <nav id="file-tree"></nav>
+  </div>
+  <div class="sidebar-foot">
+    <label class="lang" data-icon="globe">
+      <select id="lang-select" data-i18n-attr="aria-label:language">
+        <option value="en" lang="en">English</option>
+        <option value="he" lang="he">עברית</option>
+      </select>
+    </label>
   </div>
 </aside>
 
 <main class="center">
   <header class="topbar">
     <span class="crumb" id="crumb"></span>
-    <input class="title-input" id="title-input" aria-label="Document title">
-    <span class="status" id="status" role="status">Saved</span>
-    <div class="segmented" role="group" aria-label="Page appearance">
-      <button type="button" data-page-theme="dark" aria-pressed="true" aria-label="Dark page" title="Dark page" data-icon="moon"></button>
-      <button type="button" data-page-theme="light" aria-pressed="false" aria-label="Light page" title="Light page" data-icon="sun"></button>
+    <input class="title-input" id="title-input" dir="auto" data-i18n-attr="aria-label:docTitle">
+    <span class="status" id="status" role="status"></span>
+    <div class="segmented" role="group" data-i18n-attr="aria-label:pageAppearance">
+      <button type="button" data-page-theme="dark" aria-pressed="true" data-i18n-attr="aria-label:darkPage;title:darkPage" data-icon="moon"></button>
+      <button type="button" data-page-theme="light" aria-pressed="false" data-i18n-attr="aria-label:lightPage;title:lightPage" data-icon="sun"></button>
     </div>
     <div class="menu-wrap">
-      <button class="btn" type="button" id="export-button" aria-haspopup="menu" aria-expanded="false" data-icon="export">Export</button>
+      <button class="btn" type="button" id="export-button" aria-haspopup="menu" aria-expanded="false" data-icon="export"><span data-i18n="export"></span></button>
       <div class="menu" id="export-menu" role="menu" hidden>
-        <button role="menuitem" data-export="PDF">PDF document <small>.pdf</small></button>
-        <button role="menuitem" data-export="Word">Word document <small>.docx</small></button>
-        <button role="menuitem" data-export="Markdown">Markdown <small>.md</small></button>
+        <button role="menuitem" data-export="PDF"><span data-i18n="exportPdf"></span> <small>.pdf</small></button>
+        <button role="menuitem" data-export="Word"><span data-i18n="exportWord"></span> <small>.docx</small></button>
+        <button role="menuitem" data-export="Markdown"><span data-i18n="exportMd"></span> <small>.md</small></button>
       </div>
     </div>
-    <button class="btn btn-primary" type="button">Share</button>
+    <button class="btn btn-primary" type="button" data-i18n="share"></button>
   </header>
-  <div class="toolbar" role="toolbar" aria-label="Formatting">
-    <button class="tool" data-cmd="undo" aria-label="Undo" data-icon="undo"></button>
-    <button class="tool" data-cmd="redo" aria-label="Redo" data-icon="redo"></button>
+  <div class="toolbar" role="toolbar" data-i18n-attr="aria-label:formatting">
+    <button class="tool" data-cmd="undo" data-i18n-attr="aria-label:undo" data-icon="undo"></button>
+    <button class="tool" data-cmd="redo" data-i18n-attr="aria-label:redo" data-icon="redo"></button>
     <span class="sep"></span>
-    <select class="style-select" id="style-select" aria-label="Text style">
-      <option value="p">Normal text</option>
-      <option value="h1">Title</option>
-      <option value="h2">Heading</option>
-      <option value="blockquote">Quote</option>
+    <select class="style-select" id="style-select" data-i18n-attr="aria-label:textStyle">
+      <option value="p" data-i18n="styleP"></option>
+      <option value="h1" data-i18n="styleH1"></option>
+      <option value="h2" data-i18n="styleH2"></option>
+      <option value="blockquote" data-i18n="styleQuote"></option>
     </select>
     <span class="sep"></span>
-    <button class="tool" data-cmd="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button>
-    <button class="tool" data-cmd="italic" aria-label="Italic" aria-pressed="false"><i>I</i></button>
-    <button class="tool" data-cmd="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
+    <button class="tool" data-cmd="bold" data-i18n-attr="aria-label:bold" aria-pressed="false"><b>B</b></button>
+    <button class="tool" data-cmd="italic" data-i18n-attr="aria-label:italic" aria-pressed="false"><i>I</i></button>
+    <button class="tool" data-cmd="underline" data-i18n-attr="aria-label:underline" aria-pressed="false"><u>U</u></button>
     <span class="sep"></span>
-    <button class="tool" data-cmd="insertUnorderedList" aria-label="Bulleted list" data-icon="list"></button>
-    <button class="tool" data-cmd="insertOrderedList" aria-label="Numbered list" data-icon="numbers"></button>
-    <button class="tool tool-comment" type="button" data-icon="comment">Comment</button>
+    <button class="tool" data-cmd="insertUnorderedList" data-i18n-attr="aria-label:bullets" data-icon="list"></button>
+    <button class="tool" data-cmd="insertOrderedList" data-i18n-attr="aria-label:numbers" data-icon="numbers"></button>
+    <button class="tool tool-comment" type="button" data-icon="comment"><span data-i18n="comment"></span></button>
   </div>
   <div class="canvas" id="canvas">
     <article class="page" id="page">
       <div class="drop-line" id="drop-line" hidden></div>
-      <div class="doc-body" id="doc-body" contenteditable="true" spellcheck="false" aria-label="Document"></div>
+      <div class="doc-body" id="doc-body" contenteditable="true" spellcheck="false" data-i18n-attr="aria-label:document"></div>
     </article>
   </div>
 </main>
 
-<aside class="panel panel-right" aria-label="Widgets">
-  <div class="panel-head">Widgets</div>
-  <p class="hint">Drag a widget onto the page. Click it, or press Enter, to add it below the cursor.</p>
+<aside class="panel panel-right" data-i18n-attr="aria-label:widgets">
+  <div class="panel-head" data-i18n="widgets"></div>
+  <p class="hint" data-i18n="widgetHint"></p>
   <div class="panel-scroll" id="widgets">
-    <div class="section-label">Media</div>
+    <div class="section-label" data-i18n="media"></div>
     <div class="widget" role="button" tabindex="0" data-widget="photo">
       <span class="widget-icon" data-icon="image"></span>
-      <span class="widget-text"><span class="widget-name">Photo</span><span class="widget-meta">Square, centered. Drop on a photo to place two side by side.</span></span>
+      <span class="widget-text"><span class="widget-name" data-i18n="w.photo"></span><span class="widget-meta" data-i18n="w.photo.meta"></span></span>
       <span class="widget-grip" data-icon="grip"></span>
     </div>
-    <div class="section-label">Text</div>
+    <div class="section-label" data-i18n="text"></div>
     <div class="widget" role="button" tabindex="0" data-widget="heading">
       <span class="widget-icon" data-icon="heading"></span>
-      <span class="widget-text"><span class="widget-name">Heading</span><span class="widget-meta">Start a new section</span></span>
+      <span class="widget-text"><span class="widget-name" data-i18n="w.heading"></span><span class="widget-meta" data-i18n="w.heading.meta"></span></span>
       <span class="widget-grip" data-icon="grip"></span>
     </div>
     <div class="widget" role="button" tabindex="0" data-widget="checklist">
       <span class="widget-icon" data-icon="check"></span>
-      <span class="widget-text"><span class="widget-name">Checklist</span><span class="widget-meta">Tasks you can tick off</span></span>
+      <span class="widget-text"><span class="widget-name" data-i18n="w.checklist"></span><span class="widget-meta" data-i18n="w.checklist.meta"></span></span>
       <span class="widget-grip" data-icon="grip"></span>
     </div>
     <div class="widget" role="button" tabindex="0" data-widget="callout">
       <span class="widget-icon" data-icon="callout"></span>
-      <span class="widget-text"><span class="widget-name">Callout</span><span class="widget-meta">Highlight a note</span></span>
+      <span class="widget-text"><span class="widget-name" data-i18n="w.callout"></span><span class="widget-meta" data-i18n="w.callout.meta"></span></span>
       <span class="widget-grip" data-icon="grip"></span>
     </div>
     <div class="widget" role="button" tabindex="0" data-widget="quote">
       <span class="widget-icon" data-icon="quote"></span>
-      <span class="widget-text"><span class="widget-name">Quote</span><span class="widget-meta">Set apart a passage</span></span>
+      <span class="widget-text"><span class="widget-name" data-i18n="w.quote"></span><span class="widget-meta" data-i18n="w.quote.meta"></span></span>
       <span class="widget-grip" data-icon="grip"></span>
     </div>
-    <div class="section-label">Layout</div>
+    <div class="section-label" data-i18n="layout"></div>
     <div class="widget" role="button" tabindex="0" data-widget="divider">
       <span class="widget-icon" data-icon="divider"></span>
-      <span class="widget-text"><span class="widget-name">Divider</span><span class="widget-meta">Separate sections</span></span>
+      <span class="widget-text"><span class="widget-name" data-i18n="w.divider"></span><span class="widget-meta" data-i18n="w.divider.meta"></span></span>
       <span class="widget-grip" data-icon="grip"></span>
     </div>
   </div>
@@ -391,16 +405,73 @@
 
 <dialog class="new-dialog" id="new-dialog" aria-labelledby="new-dialog-title">
   <div class="dialog-head">
-    <h2 id="new-dialog-title">New document</h2>
-    <button class="tool" type="button" id="close-dialog" aria-label="Close" data-icon="x"></button>
+    <h2 id="new-dialog-title" data-i18n="newDoc"></h2>
+    <button class="tool" type="button" id="close-dialog" data-i18n-attr="aria-label:close" data-icon="x"></button>
   </div>
-  <p class="dialog-sub">Start from a blank page or a template.</p>
+  <p class="dialog-sub" data-i18n="dialogSub"></p>
   <div class="templates" id="templates"></div>
 </dialog>
 
 <input type="file" id="file-input" accept="image/*" hidden>
 
 <script>
+const STRINGS = {
+  en: {
+    files: 'Files', newDoc: 'New document', searchFiles: 'Search files', noFiles: 'No files match.',
+    workspace: 'Personal workspace', accountLabel: 'Account: Alex Rivera, Personal workspace', language: 'Language',
+    'folder.Projects': 'Projects', 'folder.Personal': 'Personal', 'folder.Drafts': 'Drafts',
+    saved: 'Saved', saving: 'Saving…', docTitle: 'Document title', document: 'Document',
+    pageAppearance: 'Page appearance', darkPage: 'Dark page', lightPage: 'Light page',
+    export: 'Export', exportPdf: 'PDF document', exportWord: 'Word document', exportMd: 'Markdown',
+    exportToast: "{format} export isn't connected in this draft", share: 'Share',
+    formatting: 'Formatting', undo: 'Undo', redo: 'Redo', textStyle: 'Text style',
+    styleP: 'Normal text', styleH1: 'Title', styleH2: 'Heading', styleQuote: 'Quote',
+    bold: 'Bold', italic: 'Italic', underline: 'Underline', bullets: 'Bulleted list', numbers: 'Numbered list', comment: 'Comment',
+    placeholder: 'Start writing, or drag a widget onto the page',
+    widgets: 'Widgets', widgetHint: 'Drag a widget onto the page. Click it, or press Enter, to add it below the cursor.',
+    media: 'Media', text: 'Text', layout: 'Layout',
+    'w.photo': 'Photo', 'w.photo.meta': 'Square, centered. Drop on a photo to place two side by side.',
+    'w.heading': 'Heading', 'w.heading.meta': 'Start a new section',
+    'w.checklist': 'Checklist', 'w.checklist.meta': 'Tasks you can tick off',
+    'w.callout': 'Callout', 'w.callout.meta': 'Highlight a note',
+    'w.quote': 'Quote', 'w.quote.meta': 'Set apart a passage',
+    'w.divider': 'Divider', 'w.divider.meta': 'Separate sections',
+    'w.heading.default': 'New section', 'w.checklist.default': 'New task', 'w.callout.default': 'Add a note', 'w.quote.default': 'Quoted text',
+    dialogSub: 'Start from a blank page or a template.', close: 'Close',
+    'tpl.blank': 'Blank', 'tpl.blank.note': 'Empty page', 'tpl.meeting': 'Meeting notes', 'tpl.meeting.note': 'Agenda and actions',
+    'tpl.brief': 'Project brief', 'tpl.brief.note': 'Goals and timeline', 'tpl.photos': 'Photo report', 'tpl.photos.note': 'Photos side by side',
+    untitled: 'Untitled', uploadPhoto: 'Upload photo', replacePhoto: 'Replace photo', removePhoto: 'Remove photo', placeHere: 'Place here',
+    hintOutside: 'Drag onto the page', hintBeside: 'Release to place side by side', hintInsert: 'Release to insert here',
+  },
+  he: {
+    files: 'קבצים', newDoc: 'מסמך חדש', searchFiles: 'חיפוש קבצים', noFiles: 'לא נמצאו קבצים.',
+    workspace: 'סביבת עבודה אישית', accountLabel: 'חשבון: Alex Rivera, סביבת עבודה אישית', language: 'שפה',
+    'folder.Projects': 'פרויקטים', 'folder.Personal': 'אישי', 'folder.Drafts': 'טיוטות',
+    saved: 'נשמר', saving: 'שומר…', docTitle: 'כותרת המסמך', document: 'מסמך',
+    pageAppearance: 'מראה הדף', darkPage: 'דף כהה', lightPage: 'דף בהיר',
+    export: 'ייצוא', exportPdf: 'מסמך PDF', exportWord: 'מסמך Word', exportMd: 'Markdown',
+    exportToast: 'ייצוא {format} עדיין לא מחובר בטיוטה הזו', share: 'שיתוף',
+    formatting: 'עיצוב', undo: 'ביטול', redo: 'ביצוע מחדש', textStyle: 'סגנון טקסט',
+    styleP: 'טקסט רגיל', styleH1: 'כותרת ראשית', styleH2: 'כותרת', styleQuote: 'ציטוט',
+    bold: 'מודגש', italic: 'נטוי', underline: 'קו תחתון', bullets: 'רשימת תבליטים', numbers: 'רשימה ממוספרת', comment: 'הערה',
+    placeholder: 'התחילו לכתוב, או גררו רכיב אל הדף',
+    widgets: 'רכיבים', widgetHint: 'גררו רכיב אל הדף. לחצו עליו, או הקישו Enter, כדי להוסיף אותו מתחת לסמן.',
+    media: 'מדיה', text: 'טקסט', layout: 'פריסה',
+    'w.photo': 'תמונה', 'w.photo.meta': 'ריבועית וממורכזת. שחררו על תמונה כדי להציב שתיים זו לצד זו.',
+    'w.heading': 'כותרת', 'w.heading.meta': 'פתיחת מקטע חדש',
+    'w.checklist': 'רשימת משימות', 'w.checklist.meta': 'משימות שאפשר לסמן',
+    'w.callout': 'הדגשה', 'w.callout.meta': 'הבלטת הערה',
+    'w.quote': 'ציטוט', 'w.quote.meta': 'הפרדת קטע טקסט',
+    'w.divider': 'קו מפריד', 'w.divider.meta': 'הפרדה בין מקטעים',
+    'w.heading.default': 'מקטע חדש', 'w.checklist.default': 'משימה חדשה', 'w.callout.default': 'הוסיפו הערה', 'w.quote.default': 'טקסט מצוטט',
+    dialogSub: 'התחילו מדף ריק או מתבנית.', close: 'סגירה',
+    'tpl.blank': 'ריק', 'tpl.blank.note': 'דף ריק', 'tpl.meeting': 'סיכום פגישה', 'tpl.meeting.note': 'סדר יום ומשימות',
+    'tpl.brief': 'תקציר פרויקט', 'tpl.brief.note': 'יעדים ולוח זמנים', 'tpl.photos': 'דוח צילומים', 'tpl.photos.note': 'תמונות זו לצד זו',
+    untitled: 'ללא שם', uploadPhoto: 'העלאת תמונה', replacePhoto: 'החלפת תמונה', removePhoto: 'הסרת תמונה', placeHere: 'מקמו כאן',
+    hintOutside: 'גררו אל הדף', hintBeside: 'שחררו כדי להציב זו לצד זו', hintInsert: 'שחררו כדי להוסיף כאן',
+  },
+};
+
 const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
@@ -408,6 +479,7 @@ const ICONS = {
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   updown: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5M12 3.5C9.5 6 8.5 9 8.5 12s1 6 3.5 8.5"/>',
   image: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><circle cx="9" cy="9" r="1.5"/><path d="M20.5 15l-5-5-11 10.5"/>',
   heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
   check: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12l3 3 5-6"/>',
@@ -427,26 +499,33 @@ const ICONS = {
 };
 const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
-const photoSlot = () => `<div class="photo-slot" tabindex="0" role="button" aria-label="Upload photo"><div class="slot-empty">${svg('image')}<span>Upload photo</span><small>280 × 280</small></div><button class="slot-remove" aria-label="Remove photo">${svg('x')}</button></div>`;
+let language = 'en';
+const t = (key, vars = {}) => (STRINGS[language][key] ?? STRINGS.en[key]).replace(/\{(\w+)\}/g, (_, name) => vars[name]);
+const isHebrew = () => language === 'he';
+
+const photoSlot = () => `<div class="photo-slot" tabindex="0" role="button" data-i18n-attr="aria-label:uploadPhoto" aria-label="${t('uploadPhoto')}"><div class="slot-empty">${svg('image')}<span data-i18n="uploadPhoto">${t('uploadPhoto')}</span><small>280 × 280</small></div><button class="slot-remove" data-i18n-attr="aria-label:removePhoto" aria-label="${t('removePhoto')}">${svg('x')}</button></div>`;
 const photoRow = (count = 1) => `<div class="photo-row" contenteditable="false">${photoSlot().repeat(count)}</div>`;
 
 const WIDGETS = {
   photo: { html: () => photoRow(), selectable: false },
-  heading: { html: () => '<h2>New section</h2>', selectable: true },
-  checklist: { html: () => '<ul class="checklist"><li>New task</li></ul>', selectable: true },
-  callout: { html: () => '<div class="callout">Add a note</div>', selectable: true },
-  quote: { html: () => '<blockquote>Quoted text</blockquote>', selectable: true },
+  heading: { html: () => `<h2>${t('w.heading.default')}</h2>`, selectable: true },
+  checklist: { html: () => `<ul class="checklist"><li>${t('w.checklist.default')}</li></ul>`, selectable: true },
+  callout: { html: () => `<div class="callout">${t('w.callout.default')}</div>`, selectable: true },
+  quote: { html: () => `<blockquote>${t('w.quote.default')}</blockquote>`, selectable: true },
   divider: { html: () => '<hr contenteditable="false">', selectable: false },
 };
 
 const TEMPLATES = [
-  { name: 'Blank', note: 'Empty page', thumb: '', html: () => '<p><br></p>' },
-  { name: 'Meeting notes', note: 'Agenda and actions', thumb: '<i class="h"></i><i class="s"></i><i></i><i class="s"></i><i></i>', html: () =>
-    '<h1>Meeting notes</h1><p class="meta">Date · Attendees</p><h2>Agenda</h2><ul><li>Topic</li></ul><h2>Decisions</h2><p><br></p><h2>Action items</h2><ul class="checklist"><li>Owner — task</li></ul>' },
-  { name: 'Project brief', note: 'Goals and timeline', thumb: '<i class="h"></i><i></i><i></i><i class="s"></i><i></i>', html: () =>
-    '<h1>Project brief</h1><p class="meta">Owner · Target date</p><h2>Summary</h2><p>What we are doing and why.</p><h2>Goals</h2><ul><li>Goal</li></ul><h2>Timeline</h2><p><br></p>' },
-  { name: 'Photo report', note: 'Photos side by side', thumb: '<i class="h"></i><i class="s"></i><span class="sq"><b></b><b></b></span><i></i>', html: () =>
-    `<h1>Photo report</h1><p class="meta">Location · Date</p><p>Short description of what the photos show.</p>${photoRow(2)}<p><br></p>` },
+  { key: 'blank', thumb: '', html: () => '<p><br></p>' },
+  { key: 'meeting', thumb: '<i class="h"></i><i class="s"></i><i></i><i class="s"></i><i></i>', html: () => isHebrew()
+    ? '<h1>סיכום פגישה</h1><p class="meta">תאריך · משתתפים</p><h2>סדר יום</h2><ul><li>נושא</li></ul><h2>החלטות</h2><p><br></p><h2>משימות</h2><ul class="checklist"><li>אחראי — משימה</li></ul>'
+    : '<h1>Meeting notes</h1><p class="meta">Date · Attendees</p><h2>Agenda</h2><ul><li>Topic</li></ul><h2>Decisions</h2><p><br></p><h2>Action items</h2><ul class="checklist"><li>Owner — task</li></ul>' },
+  { key: 'brief', thumb: '<i class="h"></i><i></i><i></i><i class="s"></i><i></i>', html: () => isHebrew()
+    ? '<h1>תקציר פרויקט</h1><p class="meta">אחראי · תאריך יעד</p><h2>תקציר</h2><p>מה אנחנו עושים ולמה.</p><h2>יעדים</h2><ul><li>יעד</li></ul><h2>לוח זמנים</h2><p><br></p>'
+    : '<h1>Project brief</h1><p class="meta">Owner · Target date</p><h2>Summary</h2><p>What we are doing and why.</p><h2>Goals</h2><ul><li>Goal</li></ul><h2>Timeline</h2><p><br></p>' },
+  { key: 'photos', thumb: '<i class="h"></i><i class="s"></i><span class="sq"><b></b><b></b></span><i></i>', html: () => (isHebrew()
+    ? '<h1>דוח צילומים</h1><p class="meta">מיקום · תאריך</p><p>תיאור קצר של מה שרואים בתמונות.</p>'
+    : '<h1>Photo report</h1><p class="meta">Location · Date</p><p>Short description of what the photos show.</p>') + `${photoRow(2)}<p><br></p>` },
 ];
 
 const docs = [
@@ -458,6 +537,10 @@ const docs = [
   { id: 'brand', folder: 'Projects', title: 'Brand refresh brief', html: TEMPLATES[2].html() },
   { id: 'launch', folder: 'Projects', title: 'Launch checklist', html:
     '<h1>Launch checklist</h1><ul class="checklist"><li>Final copy review</li><li>Press kit</li><li>Go-live</li></ul>' },
+  { id: 'kitchen', folder: 'Personal', title: 'תכנון שיפוץ המטבח', html:
+    '<h1>תכנון שיפוץ המטבח</h1><p class="meta">מסמך לדוגמה</p>' +
+    '<p>רשימת החלטות לקראת הפגישה עם הקבלן. אורך הקיר הסופי הוא 3.2 מטר, וקובץ ה-PDF של התוכנית מצורף.</p>' +
+    `${photoRow()}<h2>משימות</h2><ul class="checklist"><li class="done">לאשר מידות סופיות</li><li>לבחור צבע לארונות</li><li>להזמין תאורה</li></ul>` },
   { id: 'reading', folder: 'Personal', title: 'Reading notes', html: '<h1>Reading notes</h1><p>Notes go here.</p>' },
 ];
 
@@ -469,9 +552,35 @@ const activeDoc = () => docs.find(d => d.id === state.activeId);
 
 document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', svg(el.dataset.icon)));
 
+function applyLanguage(root = document) {
+  root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  root.querySelectorAll('[data-i18n-attr]').forEach(el => el.dataset.i18nAttr.split(';').forEach(pair => {
+    const [attribute, key] = pair.split(':');
+    el.setAttribute(attribute, t(key));
+  }));
+}
+
+function setLanguage(next) {
+  language = next;
+  document.documentElement.lang = next;
+  document.documentElement.dir = isHebrew() ? 'rtl' : 'ltr';
+  docBody.style.setProperty('--placeholder', JSON.stringify(t('placeholder')));
+  applyLanguage();
+  $('status').textContent = t('saved');
+  $('crumb').textContent = `${t(`folder.${activeDoc().folder}`)} /`;
+  renderTemplates();
+  renderTree();
+}
+
+function markDirections() {
+  docBody.querySelectorAll(':scope > :not(.photo-row, hr), li').forEach(el => {
+    if (!el.hasAttribute('dir')) el.dir = 'auto';
+  });
+}
+
 function renderTemplates() {
-  $('templates').innerHTML = TEMPLATES.map((t, i) =>
-    `<button class="template" data-template="${i}"><div class="thumb">${t.thumb}</div>${t.name}<small>${t.note}</small></button>`).join('');
+  $('templates').innerHTML = TEMPLATES.map((template, i) =>
+    `<button class="template" data-template="${i}"><div class="thumb">${template.thumb}</div>${t(`tpl.${template.key}`)}<small>${t(`tpl.${template.key}.note`)}</small></button>`).join('');
 }
 
 function renderTree() {
@@ -481,10 +590,10 @@ function renderTree() {
     const files = docs.filter(d => d.folder === folder && d.title.toLowerCase().includes(query));
     if (!files.length) return '';
     const rows = files.map(d =>
-      `<button class="file" data-doc="${d.id}" aria-current="${d.id === state.activeId}">${svg('file')}<span>${escapeHtml(d.title || 'Untitled')}</span></button>`).join('');
-    return `<details open><summary><span class="chev">${svg('chev')}</span>${svg('folder')}${folder}</summary>${rows}</details>`;
+      `<button class="file" data-doc="${d.id}" aria-current="${d.id === state.activeId}">${svg('file')}<span dir="auto">${escapeHtml(d.title || t('untitled'))}</span></button>`).join('');
+    return `<details open><summary><span class="chev">${svg('chev')}</span>${svg('folder')}${t(`folder.${folder}`)}</summary>${rows}</details>`;
   }).join('');
-  $('file-tree').innerHTML = html || '<p class="empty-note">No files match.</p>';
+  $('file-tree').innerHTML = html || `<p class="empty-note">${t('noFiles')}</p>`;
 }
 
 function escapeHtml(text) {
@@ -507,8 +616,10 @@ function openDoc(id) {
   state.activeId = id;
   const doc = activeDoc();
   docBody.innerHTML = doc.html;
+  applyLanguage(docBody);
+  markDirections();
   $('title-input').value = doc.title;
-  $('crumb').textContent = `${doc.folder} /`;
+  $('crumb').textContent = `${t(`folder.${doc.folder}`)} /`;
   state.caretBlock = null;
   refreshEmpty();
   renderTree();
@@ -528,10 +639,11 @@ function createDoc(title, html) {
 }
 
 function markChanged() {
+  markDirections();
   refreshEmpty();
-  $('status').textContent = 'Saving…';
+  $('status').textContent = t('saving');
   clearTimeout(state.saveTimer);
-  state.saveTimer = setTimeout(() => { saveDoc(); $('status').textContent = 'Saved'; }, 600);
+  state.saveTimer = setTimeout(() => { saveDoc(); $('status').textContent = t('saved'); }, 600);
 }
 
 function refreshEmpty() {
@@ -590,6 +702,7 @@ function showGhost(row, side) {
   if (state.ghostKey === key) return;
   clearGhost();
   const ghost = fromHtml('<div class="photo-slot ghost"></div>');
+  ghost.dataset.label = t('placeHere');
   side === 'left' ? row.prepend(ghost) : row.append(ghost);
   state.ghost = ghost;
   state.ghostKey = key;
@@ -664,8 +777,8 @@ function trackDrag() {
   page.classList.toggle('drop-active', drag.inside);
   if (drag.inside) updateDropTarget(drag.x, drag.y);
   else { clearGhost(); dropLine.hidden = true; }
-  const hint = !drag.inside ? 'Drag onto the page' : state.ghost ? 'Release to place side by side' : 'Release to insert here';
-  drag.ghost.querySelector('.widget-meta').textContent = hint;
+  const hint = !drag.inside ? 'hintOutside' : state.ghost ? 'hintBeside' : 'hintInsert';
+  drag.ghost.querySelector('.widget-meta').textContent = t(hint);
 }
 
 function autoScroll() {
@@ -705,7 +818,8 @@ function fillSlot(slot, file) {
     slot.querySelector('img')?.remove();
     slot.insertAdjacentHTML('afterbegin', `<img alt="${escapeHtml(file.name)}" src="${reader.result}">`);
     slot.classList.add('filled');
-    slot.setAttribute('aria-label', 'Replace photo');
+    slot.dataset.i18nAttr = 'aria-label:replacePhoto';
+    slot.setAttribute('aria-label', t('replacePhoto'));
     markChanged();
   };
   reader.readAsDataURL(file);
@@ -777,7 +891,10 @@ docBody.addEventListener('click', event => {
     return;
   }
   const task = event.target.closest('.checklist li');
-  if (task && event.offsetX < 22) {
+  if (!task) return;
+  const box = task.getBoundingClientRect();
+  const fromStart = getComputedStyle(task).direction === 'rtl' ? box.right - event.clientX : event.clientX - box.left;
+  if (fromStart < 22) {
     task.classList.toggle('done');
     markChanged();
   }
@@ -834,7 +951,7 @@ $('export-menu').addEventListener('click', event => {
   const item = event.target.closest('[data-export]');
   if (!item) return;
   setExportMenu(false);
-  showToast(`${item.dataset.export} export isn't connected in this draft`);
+  showToast(t('exportToast', { format: item.dataset.export }));
 });
 document.addEventListener('click', event => {
   if (!event.target.closest('.menu-wrap')) setExportMenu(false);
@@ -850,6 +967,7 @@ $('file-tree').addEventListener('click', event => {
   const file = event.target.closest('[data-doc]');
   if (file) openDoc(file.dataset.doc);
 });
+$('lang-select').addEventListener('change', event => setLanguage(event.target.value));
 
 const newDialog = $('new-dialog');
 $('new-doc').addEventListener('click', () => newDialog.showModal());
@@ -860,11 +978,11 @@ newDialog.addEventListener('click', event => {
   if (!button) return;
   const template = TEMPLATES[button.dataset.template];
   newDialog.close();
-  createDoc(template.name === 'Blank' ? 'Untitled' : template.name, template.html());
+  createDoc(template.key === 'blank' ? t('untitled') : t(`tpl.${template.key}`), template.html());
 });
 
-renderTemplates();
 openDoc('site');
+setLanguage('en');
 </script>
 </body>
 </html>

@@ -105,6 +105,16 @@ Widgets are blocks you can drag. Each widget owns its layout, so people don't pu
 - A row holds at most two photos. Dropping onto a full row inserts a new row instead.
 - Click a square to upload an image (cropped to fill). Hover to show the remove button. Removing the last photo removes the row.
 
+## Languages and Hebrew
+
+- **Interface language.** The picker at the bottom of the file panel switches the interface between English and עברית (Hebrew). Every interface string lives in `STRINGS` in `editor.html`. An element marked `data-i18n="key"` gets that key's text, and `data-i18n-attr="aria-label:key"` fills attributes. To add a language, add one more block of keys.
+- **Right to left.** Hebrew sets `dir="rtl"` on the page root, so the whole layout mirrors: files move to the right, widgets to the left, and the toolbar reverses. Back/forward-style icons (undo, redo, folder chevrons) flip. Symmetric icons don't.
+- **Direction in documents is per paragraph.** Each block gets `dir="auto"`, so a Hebrew paragraph reads right to left and an English one left to right, in either interface language. Mixed lines such as "קובץ ה-PDF מצורף" stay in the right order. Titles and search fields work the same way.
+- **CSS rule.** Use logical properties (`padding-inline-start`, `inset-inline-end`, `border-inline-start`, `text-align: start`), never `left`/`right`, so new components mirror for free. Photo rows are the one exception: they stay physically left-to-right so "drop on the left half" always means the left.
+- **Type.** Inter has no Hebrew letters, so Hebrew falls back to the system font. For production, pair Inter with a Hebrew face of similar proportions (for example Rubik or Noto Sans Hebrew) and set it in the font stack.
+- **Copy.** Hebrew interface text addresses the reader in the plural ("גררו", "התחילו"), which avoids choosing a gender.
+- **Not covered yet:** the chosen language isn't remembered between visits, and dates and numbers aren't localized.
+
 ## Planned: comments
 
 The toolbar's Comment button does nothing in this draft. The intended behavior is modeled on Google Docs:
