@@ -252,18 +252,16 @@
   .widget:hover .widget-grip { opacity: 1; }
 
   .drag-ghost {
-    position: fixed; top: 0; left: 0; z-index: 50; width: 248px; pointer-events: none;
-    display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px;
+    position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none;
+    display: flex; align-items: center; gap: 10px; padding: 6px; padding-inline-end: 14px; border-radius: 10px;
     background: #202228; border: 1px solid var(--accent); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
     transition: opacity 0.2s, border-color 0.2s;
     animation: lift 0.15s var(--ease);
   }
   .drag-ghost .widget-icon { color: var(--accent); border-color: #34373e; }
-  .drag-ghost .widget-meta { color: var(--accent); }
   .drag-ghost.is-outside { opacity: 0.75; border-color: #3a3d44; }
-  .drag-ghost.is-outside .widget-meta { color: var(--muted); }
   .drag-ghost.is-delete { border-color: var(--danger); }
-  .drag-ghost.is-delete .widget-icon, .drag-ghost.is-delete .widget-meta { color: var(--danger); }
+  .drag-ghost.is-delete .widget-icon { color: var(--danger); }
   .drag-ghost.returning { transition: translate 0.22s var(--ease), opacity 0.22s, scale 0.22s; opacity: 0; scale: 0.9; }
   .drag-ghost.dropped { transition: opacity 0.15s, scale 0.15s; opacity: 0; scale: 0.85; }
   @keyframes lift { from { opacity: 0; } }
@@ -479,8 +477,6 @@ const STRINGS = {
     'tpl.blank': 'Blank', 'tpl.blank.note': 'Empty page', 'tpl.meeting': 'Meeting notes', 'tpl.meeting.note': 'Agenda and actions',
     'tpl.brief': 'Project brief', 'tpl.brief.note': 'Goals and timeline', 'tpl.photos': 'Photo report', 'tpl.photos.note': 'Photos side by side',
     untitled: 'Untitled', uploadPhoto: 'Upload photo', replacePhoto: 'Replace photo', removePhoto: 'Remove photo', placeHere: 'Place here',
-    hintOutside: 'Drag onto the page', hintBeside: 'Release to place side by side', hintInsert: 'Release to insert here',
-    hintMove: 'Release to move here', hintDelete: 'Release to delete',
   },
   he: {
     files: 'קבצים', newDoc: 'מסמך חדש', searchFiles: 'חיפוש קבצים', noFiles: 'לא נמצאו קבצים.',
@@ -512,8 +508,6 @@ const STRINGS = {
     'tpl.blank': 'ריק', 'tpl.blank.note': 'דף ריק', 'tpl.meeting': 'סיכום פגישה', 'tpl.meeting.note': 'סדר יום ומשימות',
     'tpl.brief': 'תקציר פרויקט', 'tpl.brief.note': 'יעדים ולוח זמנים', 'tpl.photos': 'דוח צילומים', 'tpl.photos.note': 'תמונות זו לצד זו',
     untitled: 'ללא שם', uploadPhoto: 'העלאת תמונה', replacePhoto: 'החלפת תמונה', removePhoto: 'הסרת תמונה', placeHere: 'מקמו כאן',
-    hintOutside: 'גררו אל הדף', hintBeside: 'שחררו כדי להציב זו לצד זו', hintInsert: 'שחררו כדי להוסיף כאן',
-    hintMove: 'שחררו כדי להעביר לכאן', hintDelete: 'שחררו כדי למחוק',
   },
 };
 const LANGUAGE_NAMES = { en: 'English', he: 'עברית' };
@@ -980,10 +974,10 @@ function blockKind(block) {
 
 function ghostMarkup() {
   if (drag.kind === 'widget') {
-    return `${drag.widget.querySelector('.widget-icon').outerHTML}<span class="widget-text"><span class="widget-name">${drag.widget.querySelector('.widget-name').textContent}</span><span class="widget-meta"></span></span>`;
+    return `${drag.widget.querySelector('.widget-icon').outerHTML}<span class="widget-name">${drag.widget.querySelector('.widget-name').textContent}</span>`;
   }
   const kind = blockKind(drag.block);
-  return `<span class="widget-icon">${svg(kind.icon)}</span><span class="widget-text"><span class="widget-name">${t(kind.name)}</span><span class="widget-meta"></span></span>`;
+  return `<span class="widget-icon">${svg(kind.icon)}</span><span class="widget-name">${t(kind.name)}</span>`;
 }
 
 function startDrag() {
@@ -1013,9 +1007,6 @@ function trackDrag() {
   page.classList.toggle('drop-active', drag.inside);
   if (drag.inside) updateDropTarget(drag.x, drag.y);
   else { clearGhost(); dropLine.hidden = true; }
-  const insideHint = state.ghost ? 'hintBeside' : drag.kind === 'move' ? 'hintMove' : 'hintInsert';
-  const outsideHint = drag.kind === 'move' ? 'hintDelete' : 'hintOutside';
-  drag.ghost.querySelector('.widget-meta').textContent = t(drag.inside ? insideHint : outsideHint);
 }
 
 function autoScroll() {
