@@ -169,7 +169,8 @@
   .doc-body .meta { color: var(--p-muted); font-size: 14px; line-height: 22px; margin-bottom: 28px; }
   .doc-body ul, .doc-body ol { padding-inline-start: 24px; }
   .doc-body blockquote { border-inline-start: 2px solid var(--p-border); padding-block: 2px; padding-inline-start: 16px; color: var(--p-muted); }
-  .doc-body hr { border: 0; border-top: 1px solid var(--p-line); margin: 28px 0; }
+  .doc-body .divider { margin-top: 14px; padding: 12px 0; }
+  .doc-body .divider hr { border: 0; border-top: 1px solid var(--p-line); margin: 0; }
   .doc-body .callout { background: var(--p-callout); border: 1px solid var(--p-line); border-radius: var(--radius); padding: 12px 16px; }
   .doc-body .checklist { list-style: none; padding-inline-start: 0; }
   .doc-body .checklist li { position: relative; padding-inline-start: 28px; margin-bottom: 4px; }
@@ -182,12 +183,13 @@
   .doc-body.is-empty > p:first-child::before { content: var(--placeholder); color: var(--p-faint); pointer-events: none; }
   .doc-body .is-moving { opacity: 0.35; }
   .block-handle {
-    position: absolute; inset-inline-start: 46px; width: 24px; height: 24px; display: grid; place-items: center;
-    border: 0; border-radius: 6px; background: none; color: var(--p-faint); cursor: grab; touch-action: none;
-    opacity: 0; pointer-events: none; transition: opacity 0.15s, background 0.15s, color 0.15s;
+    position: absolute; top: 0; left: 0; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center;
+    border: 1px solid var(--p-line); border-radius: 6px; background: var(--p-bg); color: var(--p-muted);
+    cursor: grab; touch-action: none; opacity: 0; pointer-events: none; transition: opacity 0.15s, background 0.15s, color 0.15s;
   }
   .block-handle.visible { opacity: 1; pointer-events: auto; }
-  .block-handle:hover { background: var(--p-fill-hover); color: var(--p-text); }
+  .block-handle:hover { background: var(--p-fill-hover); color: var(--p-strong); }
+  .block-handle.on-photo { border-color: transparent; background: rgba(13, 14, 16, 0.8); color: #e7e8ea; }
   .doc-body .just-added { animation: just-added 0.9s var(--ease); }
   @keyframes just-added {
     0% { opacity: 0; transform: translateY(8px); }
@@ -253,18 +255,18 @@
     position: fixed; top: 0; left: 0; z-index: 50; width: 248px; pointer-events: none;
     display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px;
     background: #202228; border: 1px solid var(--accent); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-    rotate: -2deg; scale: 1.03; transition: rotate 0.2s var(--ease), scale 0.2s var(--ease), opacity 0.2s, border-color 0.2s;
-    animation: lift 0.18s var(--ease);
+    transition: opacity 0.2s, border-color 0.2s;
+    animation: lift 0.15s var(--ease);
   }
   .drag-ghost .widget-icon { color: var(--accent); border-color: #34373e; }
   .drag-ghost .widget-meta { color: var(--accent); }
-  .drag-ghost.is-outside { opacity: 0.75; rotate: 0deg; scale: 0.96; border-color: #3a3d44; }
+  .drag-ghost.is-outside { opacity: 0.75; border-color: #3a3d44; }
   .drag-ghost.is-outside .widget-meta { color: var(--muted); }
-  .drag-ghost.is-delete { border-color: var(--danger); rotate: 0deg; scale: 0.96; }
+  .drag-ghost.is-delete { border-color: var(--danger); }
   .drag-ghost.is-delete .widget-icon, .drag-ghost.is-delete .widget-meta { color: var(--danger); }
   .drag-ghost.returning { transition: translate 0.22s var(--ease), opacity 0.22s, scale 0.22s; opacity: 0; scale: 0.9; }
   .drag-ghost.dropped { transition: opacity 0.15s, scale 0.15s; opacity: 0; scale: 0.85; }
-  @keyframes lift { from { rotate: 0deg; scale: 1; box-shadow: none; } }
+  @keyframes lift { from { opacity: 0; } }
 
   .new-dialog {
     width: 640px; max-width: calc(100vw - 48px); padding: 0; border: 1px solid #2c2e34; border-radius: 14px;
@@ -564,12 +566,12 @@ const WIDGETS = {
   checklist: { html: () => `<ul class="checklist"><li>${t('w.checklist.default')}</li></ul>`, selectable: true },
   callout: { html: () => `<div class="callout">${t('w.callout.default')}</div>`, selectable: true },
   quote: { html: () => `<blockquote>${t('w.quote.default')}</blockquote>`, selectable: true },
-  divider: { html: () => '<hr contenteditable="false">', selectable: false },
+  divider: { html: () => '<div class="divider" contenteditable="false"><hr></div>', selectable: false },
 };
 
 const BLOCK_KINDS = [
   { match: '.photo-row', icon: 'image', name: 'w.photo' },
-  { match: 'hr', icon: 'divider', name: 'w.divider' },
+  { match: '.divider', icon: 'divider', name: 'w.divider' },
   { match: '.callout', icon: 'callout', name: 'w.callout' },
   { match: '.checklist', icon: 'check', name: 'w.checklist' },
   { match: 'blockquote', icon: 'quote', name: 'w.quote' },
@@ -609,10 +611,11 @@ const docs = [
 
 const $ = id => document.getElementById(id);
 const docBody = $('doc-body'), page = $('page'), canvas = $('canvas'), dropLine = $('drop-line'), handle = $('block-handle');
-const state = { activeId: null, dragged: null, insertBefore: null, ghost: null, ghostKey: '', caretBlock: null, caretItem: null, handleBlock: null, uploadSlot: null, saveTimer: 0, toastTimer: 0 };
-const drag = { kind: null, widget: null, block: null, active: false, ghost: null, x: 0, y: 0, startX: 0, startY: 0, offsetX: 0, offsetY: 0, inside: false, frame: 0 };
+const state = { activeId: null, dragged: null, insertBefore: null, ghost: null, ghostKey: '', caretBlock: null, caretItem: null, handleBlock: null, handleSlot: null, uploadSlot: null, saveTimer: 0, toastTimer: 0 };
+const drag = { kind: null, widget: null, block: null, slot: null, active: false, ghost: null, x: 0, y: 0, startX: 0, startY: 0, offsetX: 0, offsetY: 0, inside: false, frame: 0 };
 const undoHistory = { stack: [], index: -1, timer: 0 };
 const chord = { keys: new Set(), clean: true };
+const HANDLE_BLOCKS = '.photo-row, .divider, .callout, .checklist, blockquote, h2';
 const SHIFT_CONTROL_KEYS = ['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight'];
 const activeDoc = () => docs.find(d => d.id === state.activeId);
 
@@ -641,7 +644,7 @@ function setLanguage(next) {
 }
 
 function markDirections() {
-  docBody.querySelectorAll(':scope > :not(.photo-row, hr), li').forEach(el => {
+  docBody.querySelectorAll(':scope > :not(.photo-row, .divider), li').forEach(el => {
     if (!el.hasAttribute('dir')) el.dir = 'auto';
   });
 }
@@ -729,13 +732,13 @@ function markChanged(immediate = false) {
 }
 
 function refreshEmpty() {
-  const empty = !docBody.textContent.trim() && !docBody.querySelector('.photo-row, hr');
+  const empty = !docBody.textContent.trim() && !docBody.querySelector('.photo-row, .divider');
   docBody.classList.toggle('is-empty', empty);
 }
 
 function ensureTrailingParagraph() {
   const last = docBody.lastElementChild;
-  if (!last || !last.isContentEditable || last.matches('hr')) docBody.appendChild(fromHtml('<p dir="auto"><br></p>'));
+  if (!last || !last.isContentEditable) docBody.appendChild(fromHtml('<p dir="auto"><br></p>'));
 }
 
 function saveCaret() {
@@ -877,7 +880,7 @@ function selectedTextBlocks() {
   const blocks = range ? [...docBody.children].filter(b => range.intersectsNode(b)) : [state.caretBlock].filter(Boolean);
   return blocks
     .flatMap(b => b.matches('ul, ol') ? [...b.children].filter(li => !range || range.intersectsNode(li)) : [b])
-    .filter(b => docBody.contains(b) && !b.matches('.photo-row, hr'));
+    .filter(b => docBody.contains(b) && !b.matches('.photo-row, .divider'));
 }
 
 function setAlignment(align) {
@@ -926,7 +929,7 @@ function showLine(x, y) {
   const next = blocks.find(b => y < b.getBoundingClientRect().top + b.offsetHeight / 2) || null;
   const prev = next ? next.previousElementSibling : blocks.at(-1);
   state.insertBefore = next;
-  const isNoOpMove = drag.kind === 'move' && (next === drag.block || prev === drag.block);
+  const isNoOpMove = drag.kind === 'move' && !drag.slot && (next === drag.block || prev === drag.block);
   if (isNoOpMove) return (dropLine.hidden = true);
   const prevBottom = prev?.getBoundingClientRect().bottom;
   const nextTop = next?.getBoundingClientRect().top;
@@ -955,15 +958,19 @@ function clearDropTarget() {
 
 function commitDrop() {
   if (state.ghost) {
-    const slot = drag.kind === 'move' ? drag.block.querySelector('.photo-slot') : fromHtml(photoSlot());
+    const slot = drag.kind === 'move' ? drag.slot || drag.block.querySelector('.photo-slot') : fromHtml(photoSlot());
     state.ghost.replaceWith(slot);
     state.ghost = null;
-    if (drag.kind === 'move') drag.block.remove();
+    if (drag.kind === 'move' && !realSlots(drag.block).length) drag.block.remove();
     flash(slot);
     markChanged(true);
     return;
   }
-  if (drag.kind === 'move') moveBlock(drag.block, state.insertBefore);
+  if (drag.slot) {
+    const row = fromHtml('<div class="photo-row" contenteditable="false"></div>');
+    row.append(drag.slot);
+    moveBlock(row, state.insertBefore);
+  } else if (drag.kind === 'move') moveBlock(drag.block, state.insertBefore);
   else insertBlock(state.dragged, state.insertBefore);
 }
 
@@ -988,7 +995,7 @@ function startDrag() {
   drag.ghost = fromHtml(`<div class="drag-ghost">${ghostMarkup()}</div>`);
   document.body.append(drag.ghost);
   if (drag.kind === 'widget') drag.widget.classList.add('is-source');
-  else drag.block.classList.add('is-moving');
+  else (drag.slot || drag.block).classList.add('is-moving');
   hideHandle();
   document.body.classList.add('is-dragging');
   state.dragged = drag.kind === 'widget' ? drag.widget.dataset.widget : isSinglePhotoRow(drag.block) ? 'photo' : 'block';
@@ -1030,10 +1037,11 @@ function endDrag(shouldDrop) {
     commitDrop();
     ghost.classList.add('dropped');
   } else if (shouldDrop && isMove) {
-    deleteBlock(drag.block);
+    if (drag.slot) { removeSlot(drag.slot); showToast(t('blockDeleted')); }
+    else deleteBlock(drag.block);
     ghost.classList.add('dropped');
   } else {
-    const home = (isMove ? drag.block : drag.widget).getBoundingClientRect();
+    const home = (isMove ? drag.slot || drag.block : drag.widget).getBoundingClientRect();
     ghost.classList.add('returning');
     ghost.style.translate = `${home.left}px ${home.top}px`;
   }
@@ -1041,9 +1049,9 @@ function endDrag(shouldDrop) {
   cancelAnimationFrame(drag.frame);
   clearDropTarget();
   drag.widget?.classList.remove('is-source');
-  drag.block?.classList.remove('is-moving');
+  (drag.slot || drag.block)?.classList.remove('is-moving');
   document.body.classList.remove('is-dragging');
-  Object.assign(drag, { kind: null, widget: null, block: null, active: false, ghost: null, inside: false });
+  Object.assign(drag, { kind: null, widget: null, block: null, slot: null, active: false, ghost: null, inside: false });
   state.dragged = null;
 }
 
@@ -1053,26 +1061,29 @@ function beginPointer(event, fields) {
   Object.assign(drag, fields, { active: false, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY });
 }
 
-function showHandle(block) {
-  const blockTop = block.getBoundingClientRect().top - page.getBoundingClientRect().top;
-  const lineHeight = parseFloat(getComputedStyle(block).lineHeight);
-  const offset = block.matches('hr') ? -12 : block.matches('.photo-row') ? 4 : ((lineHeight || 24) - 24) / 2;
-  handle.style.top = `${blockTop + offset}px`;
+function showHandle(block, slot) {
+  const size = 28;
+  const inset = 8;
+  const pageRect = page.getBoundingClientRect();
+  const rect = (slot || block).getBoundingClientRect();
+  const atLeft = slot ? true : getComputedStyle(block).direction === 'rtl';
+  const lineHeight = parseFloat(getComputedStyle(block).lineHeight) || size;
+  const top = slot || block.matches('.callout') ? rect.top + inset
+    : block.matches('.divider') ? rect.top + (rect.height - size) / 2
+    : rect.top + (lineHeight - size) / 2;
+  const left = atLeft ? rect.left + (slot ? inset : 0) : rect.right - size - (block.matches('.callout') ? inset : 0);
+  handle.style.top = `${top - pageRect.top}px`;
+  handle.style.left = `${left - pageRect.left}px`;
+  handle.classList.toggle('on-photo', Boolean(slot));
   handle.classList.add('visible');
   state.handleBlock = block;
+  state.handleSlot = slot;
 }
 
 function hideHandle() {
   handle.classList.remove('visible');
   state.handleBlock = null;
-}
-
-function blockAtY(y) {
-  return [...docBody.children].find(b => {
-    const rect = b.getBoundingClientRect();
-    const style = getComputedStyle(b);
-    return y >= rect.top - parseFloat(style.marginTop) && y <= rect.bottom + parseFloat(style.marginBottom);
-  });
+  state.handleSlot = null;
 }
 
 function fillSlot(slot, file) {
@@ -1129,7 +1140,9 @@ widgetList.addEventListener('pointerdown', event => {
   if (widget && event.button === 0) beginPointer(event, { kind: 'widget', widget });
 });
 handle.addEventListener('pointerdown', event => {
-  if (state.handleBlock && event.button === 0) beginPointer(event, { kind: 'move', block: state.handleBlock });
+  if (!state.handleBlock || event.button !== 0) return;
+  const slot = state.handleSlot && realSlots(state.handleBlock).length > 1 ? state.handleSlot : null;
+  beginPointer(event, { kind: 'move', block: state.handleBlock, slot });
 });
 document.addEventListener('pointermove', event => {
   if (!drag.kind) return;
@@ -1143,11 +1156,11 @@ document.addEventListener('pointerup', () => {
   if (!drag.kind) return;
   if (drag.active) return endDrag(true);
   if (drag.kind === 'widget') insertBlock(drag.widget.dataset.widget, blockAfterCaret());
-  Object.assign(drag, { kind: null, widget: null, block: null });
+  Object.assign(drag, { kind: null, widget: null, block: null, slot: null });
 });
 document.addEventListener('pointercancel', () => {
   if (drag.active) endDrag(false);
-  Object.assign(drag, { kind: null, widget: null, block: null });
+  Object.assign(drag, { kind: null, widget: null, block: null, slot: null });
 });
 widgetList.addEventListener('keydown', event => {
   const widget = event.target.closest('[data-widget]');
@@ -1159,8 +1172,10 @@ widgetList.addEventListener('keydown', event => {
 
 page.addEventListener('mousemove', event => {
   if (drag.active || handle.contains(event.target)) return;
-  const block = blockAtY(event.clientY);
-  if (block) showHandle(block);
+  const slot = event.target.closest('.photo-slot:not(.ghost)');
+  const block = slot ? slot.closest('.photo-row') : event.target.closest(HANDLE_BLOCKS);
+  if (block && block.parentNode === docBody) showHandle(block, slot);
+  else hideHandle();
 });
 page.addEventListener('mouseleave', () => { if (!drag.active) hideHandle(); });
 

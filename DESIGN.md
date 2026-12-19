@@ -99,12 +99,12 @@ Widgets are blocks you can drag. Each widget owns its layout, so people don't pu
 - Press Escape, or release outside the page, to cancel. The card returns to its slot.
 - Dragging near the top or bottom edge of the page area scrolls the document.
 
-**Moving and deleting blocks:**
-- Hovering over any block (text or widget) shows a grab handle in the page margin, on the side where the interface's text starts.
-- Drag the handle to move the block. The blue line shows where it will land, and the block itself fades while it is held.
+**Moving and deleting widgets:**
+- Hovering over a widget shows a small grab handle inside it. On a photo it sits in the top corner opposite the remove button. On callouts, checklists, quotes, headings and dividers it sits at the end of the first line (the right in left-to-right text, the left in right-to-left). Plain paragraphs have no handle, so typing stays uncluttered.
+- Drag the handle to move the widget. The blue line shows where it will land, the widget fades while it is held, and a flat card follows the pointer with no tilt and no scaling.
 - Drag it off the page (onto a side panel) to delete it. The card turns red and reads "Release to delete". A notice confirms the deletion and points to Ctrl+Z.
-- A single photo can be dragged onto another single photo to pair them.
-- Keyboard: Alt+Shift+↑ / ↓ moves the block that holds the cursor.
+- Each photo has its own handle. Dragging one photo out of a side-by-side pair splits it into its own row, or pairs it with another single photo if dropped on one.
+- Keyboard: Alt+Shift+↑ / ↓ moves the block that holds the cursor, paragraphs included.
 
 **Photo widget:**
 - It is a fixed 280 × 280 px square, always centered.
