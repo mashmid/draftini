@@ -99,15 +99,37 @@ Widgets are blocks you can drag. Each widget owns its layout, so people don't pu
 - Press Escape, or release outside the page, to cancel. The card returns to its slot.
 - Dragging near the top or bottom edge of the page area scrolls the document.
 
+**Moving and deleting blocks:**
+- Hovering over any block (text or widget) shows a grab handle in the page margin, on the side where the interface's text starts.
+- Drag the handle to move the block. The blue line shows where it will land, and the block itself fades while it is held.
+- Drag it off the page (onto a side panel) to delete it. The card turns red and reads "Release to delete". A notice confirms the deletion and points to Ctrl+Z.
+- A single photo can be dragged onto another single photo to pair them.
+- Keyboard: Alt+Shift+↑ / ↓ moves the block that holds the cursor.
+
 **Photo widget:**
 - It is a fixed 280 × 280 px square, always centered.
 - Dropping a photo onto a photo that is alone in its row opens a "Place here" square on the left or right, depending on which half the pointer is over. Release to place the two side by side. The pair stays centered.
 - A row holds at most two photos. Dropping onto a full row inserts a new row instead.
 - Click a square to upload an image (cropped to fill). Hover to show the remove button. Removing the last photo removes the row.
 
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+Z | Undo, including widget inserts, moves and deletes |
+| Ctrl+Y or Ctrl+Shift+Z | Redo |
+| Left Ctrl + left Shift | Make the current paragraph left to right |
+| Right Ctrl + right Shift | Make the current paragraph right to left |
+| Alt+Shift+↑ / ↓ | Move the current block up or down |
+| Enter on a widget | Add it below the cursor |
+| Escape | Cancel a drag, close a menu |
+
+The direction shortcuts work like Word's on Windows. They fire when the two keys are released together with nothing else pressed, so Ctrl+Shift+Z still means redo. Shortcuts match physical keys (`event.code`), so they also work with a Hebrew keyboard layout. On a Mac, Cmd works in place of Ctrl for undo and redo.
+
 ## Languages and Hebrew
 
 - **Interface language.** The picker at the bottom of the file panel switches the interface between English and עברית (Hebrew). Every interface string lives in `STRINGS` in `editor.html`. An element marked `data-i18n="key"` gets that key's text, and `data-i18n-attr="aria-label:key"` fills attributes. To add a language, add one more block of keys.
+- **Direction and alignment controls.** The toolbar's two paragraph-mark buttons set a paragraph to left-to-right or right-to-left. The three alignment buttons align left, center or right. Both act on every paragraph or list item in the selection. A paragraph keeps an explicit direction once one is set. Without one, it follows its first strong letter.
 - **Right to left.** Hebrew sets `dir="rtl"` on the page root, so the whole layout mirrors: files move to the right, widgets to the left, and the toolbar reverses. Back/forward-style icons (undo, redo, folder chevrons) flip. Symmetric icons don't.
 - **Direction in documents is per paragraph.** Each block gets `dir="auto"`, so a Hebrew paragraph reads right to left and an English one left to right, in either interface language. Mixed lines such as "קובץ ה-PDF מצורף" stay in the right order. Titles and search fields work the same way.
 - **CSS rule.** Use logical properties (`padding-inline-start`, `inset-inline-end`, `border-inline-start`, `text-align: start`), never `left`/`right`, so new components mirror for free. Photo rows are the one exception: they stay physically left-to-right so "drop on the left half" always means the left.
