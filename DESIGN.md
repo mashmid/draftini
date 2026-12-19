@@ -10,9 +10,9 @@ Run it with `uv run app.py` and open http://localhost:8501.
 
 ```
 ┌────────────┬──────────────────────────────────────┬────────────┐
-│ Account    │ Folder / Title     Saved ◐ Export Share│ Widgets    │
+│ Account    │ Title              Saved ◐ Export Share│ Widgets    │
 │ New doc    ├──────────────────────────────────────┤            │
-│ Search     │ ↶ ↷ | Style | B I U | lists   Comment│ Photo      │
+│ Search     │ ↶ ↷ | Style | B I U | align | ¶ comment│ tiles      │
 │ Files      │                                      │ Heading    │
 │  Projects  │            ┌──────────┐              │ Checklist  │
 │  Personal  │            │   page   │              │ Callout    │
@@ -23,8 +23,8 @@ Run it with `uv run app.py` and open http://localhost:8501.
 ```
 
 - **Left panel: where things are.** The account switcher, the New document button (which opens the template picker), file search and the folder tree.
-- **Middle: the work.** The top bar holds the title, save status, the page appearance switch, Export and Share. The toolbar holds formatting, with Comment on the far right.
-- **Right panel: what you can add.** Widgets, grouped by kind.
+- **Middle: the work.** The top bar holds the title, save status, the page appearance switch, Export and Share. The toolbar holds formatting, with the comment button (an icon) on the far right.
+- **Right panel: what you can add.** Widgets as a two-column grid of tiles, each an icon and a name.
 
 Templates appear only after you click New document. They are a choice you make when you start, not something to keep on screen.
 
@@ -38,7 +38,8 @@ Templates appear only after you click New document. They are a choice you make w
 2. **Show the result before it happens.** Dragging shows the drop line or the empty "Place here" square in its real size and position.
 3. **Feedback on every touch.** Hover lifts a widget. Pressing pushes it in. Dragging picks it up as a tilted card. Dropping flashes the new block once. Cancelling sends the card back to where it came from.
 4. **Few surfaces.** Four greys build the whole frame. New surfaces need a reason.
-5. **No ornament.** No gradients, glow, badges, decorative rules or uppercase labels. Hierarchy comes from size, weight and spacing.
+5. **No ornament.** No gradients, glow, badges, decorative rules, uppercase labels, or tilted or bouncing cards. Hierarchy comes from size, weight and spacing.
+6. **No instructions on screen.** Controls explain themselves through their shape and their feedback, not through hint sentences, descriptions under items, or labels over small groups. Shortcuts and details live in tooltips. If a control needs a sentence to be understood, fix the control.
 
 ### Color tokens
 
@@ -77,7 +78,7 @@ Templates appear only after you click New document. They are a choice you make w
 - **Color:** one color only, always `currentColor`, so icons follow text color and state. Never two-tone, never gradients.
 - **Geometry:** simple shapes made from rectangles with a 2–3 px radius, straight lines and circles. One idea per icon: a page, a square, a speech bubble.
 - **Optical size:** keep the shape inside a 17–18 px box on the 24 px grid, so icons sit level with 13–14 px text.
-- **Labels:** every icon-only button has an `aria-label`. Where there is room, show a text label next to the icon (Export, Comment).
+- **Labels:** every icon-only button has an `aria-label`. A text label sits next to the icon only where the action is primary (Export, Share); everything else is icon-only with a tooltip.
 
 ## Logo direction (proposal)
 
@@ -95,14 +96,14 @@ Widgets are blocks you can drag. Each widget owns its layout, so people don't pu
 
 **Adding a widget:**
 - Drag it from the right panel onto the page. A blue line shows where it will land, and the page edge highlights.
-- Or click it, or press Enter on it, to add it below the cursor.
+- Or click it (or press Enter on it) to add it below the cursor.
 - Press Escape, or release outside the page, to cancel. The card returns to its slot.
 - Dragging near the top or bottom edge of the page area scrolls the document.
 
 **Moving and deleting widgets:**
 - Hovering over a widget shows a small grab handle inside it. On a photo it sits in the top corner opposite the remove button. On callouts, checklists, quotes, headings and dividers it sits at the end of the first line (the right in left-to-right text, the left in right-to-left). Plain paragraphs have no handle, so typing stays uncluttered.
 - Drag the handle to move the widget. The blue line shows where it will land, the widget fades while it is held, and a flat card follows the pointer with no tilt and no scaling.
-- Drag it off the page (onto a side panel) to delete it. The card's border and icon turn red. A notice confirms the deletion and points to Ctrl+Z.
+- Drag it off the page (onto a side panel) to delete it. The card's border and icon turn red. A short "Block deleted" notice appears with an Undo button.
 - Each photo has its own handle. Dragging one photo out of a side-by-side pair splits it into its own row, or pairs it with another single photo if dropped on one.
 - Keyboard: Alt+Shift+↑ / ↓ moves the block that holds the cursor, paragraphs included.
 
@@ -139,10 +140,10 @@ The direction shortcuts work like Word's on Windows. They fire when the two keys
 
 ## Planned: comments
 
-The toolbar's Comment button does nothing in this draft. The intended behavior is modeled on Google Docs:
+The toolbar's comment button does nothing in this draft. The intended behavior is modeled on Google Docs:
 
 - **Accounts.** Comments are tied to signed-in accounts. Every comment shows its author's name and avatar and a timestamp. Viewers with comment access can comment but cannot edit text.
-- **Placing.** Select text, or a widget such as a photo, and click Comment (or press Ctrl/⌘ + Alt + M). The selection gets a soft highlight, and a comment card opens in a margin column to the right of the page, level with the highlight.
+- **Placing.** Select text, or a widget such as a photo, and click the comment button (or press Ctrl/⌘ + Alt + M). The selection gets a soft highlight, and a comment card opens in a margin column to the right of the page, level with the highlight.
 - **Threads.** Each comment is a thread that people can reply to. @mentioning a person notifies them.
 - **Resolving.** Resolving hides the thread and its highlight. Resolved threads stay in a "Resolved" list and can be reopened. Only the author, the document owner or editors can resolve.
 - **Anchors.** Comments stay attached to their text while others edit. If the anchored text is deleted, the thread moves to the list with a "text was deleted" note.

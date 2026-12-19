@@ -97,7 +97,6 @@
 
   .center { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; min-height: 0; }
   .topbar { height: 52px; display: flex; align-items: center; gap: 10px; padding-inline: 20px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
-  .crumb { color: var(--muted); font-size: 13px; white-space: nowrap; }
   .title-input { flex: 1; min-width: 0; background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; font-size: 14px; font-weight: 500; }
   .title-input:hover { border-color: var(--line); }
   .title-input:focus { outline: 0; border-color: #3a3d44; }
@@ -142,7 +141,7 @@
   .tool:hover { background: var(--hover); color: var(--text); }
   .tool[aria-pressed="true"] { background: var(--active); color: var(--text); }
   .tool b, .tool i, .tool u { font-family: Georgia, serif; font-size: 15px; }
-  .tool-comment { margin-inline-start: auto; padding: 0 10px; font-size: 13px; font-weight: 500; }
+  .tool-comment { margin-inline-start: auto; }
   .sep { width: 1px; height: 18px; background: var(--line); margin: 0 8px; }
   .style-select { height: 30px; padding: 0 8px; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; color: var(--text); }
   .style-select:hover { background: var(--hover); }
@@ -231,25 +230,23 @@
   @keyframes line-in { from { opacity: 0; transform: scaleX(0.9); } }
 
   .panel-head { height: 52px; display: flex; align-items: center; padding: 0 20px; font-weight: 600; border-bottom: 1px solid var(--line); }
-  .hint { color: var(--muted); font-size: 13px; margin: 16px 20px 4px; line-height: 1.45; }
+  .widget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px; align-content: start; overflow-y: auto; }
   .widget {
-    display: flex; align-items: center; gap: 12px; padding: 10px; margin-bottom: 4px; border-radius: var(--radius);
-    border: 1px solid transparent; cursor: grab; user-select: none; touch-action: none;
-    transition: background 0.15s, border-color 0.15s, transform 0.15s var(--ease), box-shadow 0.15s, opacity 0.15s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 80px;
+    border-radius: var(--radius); border: 1px solid var(--line); cursor: grab; user-select: none; touch-action: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s var(--ease), opacity 0.15s;
   }
-  .widget:hover { background: var(--hover); border-color: var(--line); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
-  .widget:active { transform: scale(0.98); box-shadow: none; }
-  .widget.is-source { opacity: 0.45; border: 1px dashed #3a3d44; background: none; transform: none; box-shadow: none; }
+  .widget:hover { background: var(--hover); border-color: #30333a; }
+  .widget:active { transform: scale(0.97); }
+  .widget.is-source { opacity: 0.4; border-style: dashed; background: none; transform: none; }
   .widget-icon {
     width: 36px; height: 36px; border-radius: 8px; background: #1d1f24; border: 1px solid var(--line);
     display: grid; place-items: center; color: var(--text); flex: none; transition: border-color 0.15s, color 0.15s;
   }
-  .widget:hover .widget-icon { border-color: #34373e; color: var(--accent); }
-  .widget-text { flex: 1; min-width: 0; display: grid; }
-  .widget-name { font-weight: 500; font-size: 13.5px; }
-  .widget-meta { color: var(--muted); font-size: 12px; line-height: 1.4; }
-  .widget-grip { color: var(--faint); opacity: 0; transition: opacity 0.15s; }
-  .widget:hover .widget-grip { opacity: 1; }
+  .widget-grid .widget-icon { width: auto; height: auto; background: none; border: 0; color: var(--muted); }
+  .widget-grid .widget-icon svg { width: 20px; height: 20px; }
+  .widget:hover .widget-icon { color: var(--text); }
+  .widget-name { font-size: 13px; }
 
   .drag-ghost {
     position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none;
@@ -272,9 +269,8 @@
   }
   .new-dialog[open] { animation: pop-in 0.18s var(--ease); }
   .new-dialog::backdrop { background: rgba(5, 6, 8, 0.6); }
-  .dialog-head { display: flex; align-items: center; justify-content: space-between; padding-block: 18px 4px; padding-inline: 24px 20px; }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; padding-block: 18px 16px; padding-inline: 24px 20px; }
   .dialog-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
-  .dialog-sub { margin: 0 24px 18px; color: var(--muted); font-size: 13px; }
   .templates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 24px 24px; }
   .template {
     border: 1px solid var(--line); border-radius: 10px; background: none; padding: 10px; text-align: start;
@@ -287,7 +283,6 @@
   .thumb i.s { width: 70%; }
   .thumb .sq { display: flex; gap: 6px; justify-content: center; margin: 4px 0; }
   .thumb .sq b { width: 34%; aspect-ratio: 1; border-radius: 3px; background: #33363d; }
-  .template small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
 
   .sidebar-foot { border-top: 1px solid var(--line); padding: 8px 12px; }
   .lang-wrap .menu { inset-inline: 0; min-width: 0; }
@@ -302,12 +297,12 @@
   .toast {
     position: fixed; left: 50%; bottom: 24px; z-index: 60; translate: -50% 0; padding: 10px 16px; border-radius: 10px;
     background: #24262c; border: 1px solid #33363d; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); font-size: 13px;
-    animation: toast-in 0.2s var(--ease);
+    display: flex; align-items: center; gap: 14px; animation: toast-in 0.2s var(--ease);
   }
+  .toast button { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 500; cursor: pointer; }
   @keyframes toast-in { from { opacity: 0; translate: -50% 8px; } }
 
-  @media (max-width: 1320px) { .tool-comment span { display: none; } }
-  @media (max-width: 1180px) { body { grid-template-columns: 232px 1fr 256px; } .crumb { display: none; } }
+  @media (max-width: 1180px) { body { grid-template-columns: 232px 1fr 256px; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -324,7 +319,6 @@
     <input id="file-search" type="search" dir="auto" data-i18n-attr="placeholder:searchFiles;aria-label:searchFiles">
   </label>
   <div class="panel-scroll">
-    <div class="section-label" data-i18n="files"></div>
     <nav id="file-tree"></nav>
   </div>
   <div class="sidebar-foot">
@@ -342,7 +336,6 @@
 
 <main class="center">
   <header class="topbar">
-    <span class="crumb" id="crumb"></span>
     <input class="title-input" id="title-input" dir="auto" data-i18n-attr="aria-label:docTitle">
     <span class="status" id="status" role="status"></span>
     <div class="segmented" role="group" data-i18n-attr="aria-label:pageAppearance">
@@ -383,7 +376,7 @@
     <span class="sep"></span>
     <button class="tool" data-dir="ltr" aria-pressed="false" data-i18n-attr="aria-label:dirLtr;title:dirLtrTip" data-icon="dirLtr"></button>
     <button class="tool" data-dir="rtl" aria-pressed="false" data-i18n-attr="aria-label:dirRtl;title:dirRtlTip" data-icon="dirRtl"></button>
-    <button class="tool tool-comment" type="button" data-icon="comment" data-i18n-attr="title:comment"><span data-i18n="comment"></span></button>
+    <button class="tool tool-comment" type="button" data-icon="comment" data-i18n-attr="aria-label:comment;title:comment"></button>
   </div>
   <div class="canvas" id="canvas">
     <article class="page" id="page">
@@ -396,41 +389,13 @@
 
 <aside class="panel panel-right" data-i18n-attr="aria-label:widgets">
   <div class="panel-head" data-i18n="widgets"></div>
-  <p class="hint" data-i18n="widgetHint"></p>
-  <div class="panel-scroll" id="widgets">
-    <div class="section-label" data-i18n="media"></div>
-    <div class="widget" role="button" tabindex="0" data-widget="photo">
-      <span class="widget-icon" data-icon="image"></span>
-      <span class="widget-text"><span class="widget-name" data-i18n="w.photo"></span><span class="widget-meta" data-i18n="w.photo.meta"></span></span>
-      <span class="widget-grip" data-icon="grip"></span>
-    </div>
-    <div class="section-label" data-i18n="text"></div>
-    <div class="widget" role="button" tabindex="0" data-widget="heading">
-      <span class="widget-icon" data-icon="heading"></span>
-      <span class="widget-text"><span class="widget-name" data-i18n="w.heading"></span><span class="widget-meta" data-i18n="w.heading.meta"></span></span>
-      <span class="widget-grip" data-icon="grip"></span>
-    </div>
-    <div class="widget" role="button" tabindex="0" data-widget="checklist">
-      <span class="widget-icon" data-icon="check"></span>
-      <span class="widget-text"><span class="widget-name" data-i18n="w.checklist"></span><span class="widget-meta" data-i18n="w.checklist.meta"></span></span>
-      <span class="widget-grip" data-icon="grip"></span>
-    </div>
-    <div class="widget" role="button" tabindex="0" data-widget="callout">
-      <span class="widget-icon" data-icon="callout"></span>
-      <span class="widget-text"><span class="widget-name" data-i18n="w.callout"></span><span class="widget-meta" data-i18n="w.callout.meta"></span></span>
-      <span class="widget-grip" data-icon="grip"></span>
-    </div>
-    <div class="widget" role="button" tabindex="0" data-widget="quote">
-      <span class="widget-icon" data-icon="quote"></span>
-      <span class="widget-text"><span class="widget-name" data-i18n="w.quote"></span><span class="widget-meta" data-i18n="w.quote.meta"></span></span>
-      <span class="widget-grip" data-icon="grip"></span>
-    </div>
-    <div class="section-label" data-i18n="layout"></div>
-    <div class="widget" role="button" tabindex="0" data-widget="divider">
-      <span class="widget-icon" data-icon="divider"></span>
-      <span class="widget-text"><span class="widget-name" data-i18n="w.divider"></span><span class="widget-meta" data-i18n="w.divider.meta"></span></span>
-      <span class="widget-grip" data-icon="grip"></span>
-    </div>
+  <div class="widget-grid" id="widgets">
+    <div class="widget" role="button" tabindex="0" data-widget="photo"><span class="widget-icon" data-icon="image"></span><span class="widget-name" data-i18n="w.photo"></span></div>
+    <div class="widget" role="button" tabindex="0" data-widget="heading"><span class="widget-icon" data-icon="heading"></span><span class="widget-name" data-i18n="w.heading"></span></div>
+    <div class="widget" role="button" tabindex="0" data-widget="checklist"><span class="widget-icon" data-icon="check"></span><span class="widget-name" data-i18n="w.checklist"></span></div>
+    <div class="widget" role="button" tabindex="0" data-widget="callout"><span class="widget-icon" data-icon="callout"></span><span class="widget-name" data-i18n="w.callout"></span></div>
+    <div class="widget" role="button" tabindex="0" data-widget="quote"><span class="widget-icon" data-icon="quote"></span><span class="widget-name" data-i18n="w.quote"></span></div>
+    <div class="widget" role="button" tabindex="0" data-widget="divider"><span class="widget-icon" data-icon="divider"></span><span class="widget-name" data-i18n="w.divider"></span></div>
   </div>
 </aside>
 
@@ -439,7 +404,6 @@
     <h2 id="new-dialog-title" data-i18n="newDoc"></h2>
     <button class="tool" type="button" id="close-dialog" data-i18n-attr="aria-label:close" data-icon="x"></button>
   </div>
-  <p class="dialog-sub" data-i18n="dialogSub"></p>
   <div class="templates" id="templates"></div>
 </dialog>
 
@@ -454,29 +418,28 @@ const STRINGS = {
     saved: 'Saved', saving: 'Saving…', docTitle: 'Document title', document: 'Document',
     pageAppearance: 'Page appearance', darkPage: 'Dark page', lightPage: 'Light page',
     export: 'Export', exportPdf: 'PDF document', exportWord: 'Word document', exportMd: 'Markdown',
-    exportToast: "{format} export isn't connected in this draft", share: 'Share',
+    exportToast: "{format} export isn't available yet", share: 'Share',
     formatting: 'Formatting', undo: 'Undo', redo: 'Redo', undoTip: 'Undo (Ctrl+Z)', redoTip: 'Redo (Ctrl+Y)', textStyle: 'Text style',
     styleP: 'Normal text', styleH1: 'Title', styleH2: 'Heading', styleQuote: 'Quote',
     bold: 'Bold', italic: 'Italic', underline: 'Underline', bullets: 'Bulleted list', numbers: 'Numbered list', comment: 'Comment',
     alignLeft: 'Align left', alignCenter: 'Center', alignRight: 'Align right',
     dirLtr: 'Left-to-right text', dirRtl: 'Right-to-left text',
     dirLtrTip: 'Left-to-right text (left Ctrl + left Shift)', dirRtlTip: 'Right-to-left text (right Ctrl + right Shift)',
-    placeholder: 'Start writing, or drag a widget onto the page',
-    widgets: 'Widgets', widgetHint: 'Drag a widget onto the page. Click it, or press Enter, to add it below the cursor.',
-    media: 'Media', text: 'Text', layout: 'Layout',
-    'w.photo': 'Photo', 'w.photo.meta': 'Square, centered. Drop on a photo to place two side by side.',
-    'w.heading': 'Heading', 'w.heading.meta': 'Start a new section',
-    'w.checklist': 'Checklist', 'w.checklist.meta': 'Tasks you can tick off',
-    'w.callout': 'Callout', 'w.callout.meta': 'Highlight a note',
-    'w.quote': 'Quote', 'w.quote.meta': 'Set apart a passage',
-    'w.divider': 'Divider', 'w.divider.meta': 'Separate sections',
+    placeholder: 'Start writing',
+    widgets: 'Widgets',
+    'w.photo': 'Photo',
+    'w.heading': 'Heading',
+    'w.checklist': 'Checklist',
+    'w.callout': 'Callout',
+    'w.quote': 'Quote',
+    'w.divider': 'Divider',
     'w.heading.default': 'New section', 'w.checklist.default': 'New task', 'w.callout.default': 'Add a note', 'w.quote.default': 'Quoted text',
     'block.text': 'Text', 'block.list': 'List',
-    moveBlock: 'Drag to move. Drag off the page to delete.', blockDeleted: 'Block deleted. Press Ctrl+Z to undo.',
-    dialogSub: 'Start from a blank page or a template.', close: 'Close',
-    'tpl.blank': 'Blank', 'tpl.blank.note': 'Empty page', 'tpl.meeting': 'Meeting notes', 'tpl.meeting.note': 'Agenda and actions',
-    'tpl.brief': 'Project brief', 'tpl.brief.note': 'Goals and timeline', 'tpl.photos': 'Photo report', 'tpl.photos.note': 'Photos side by side',
-    untitled: 'Untitled', uploadPhoto: 'Upload photo', replacePhoto: 'Replace photo', removePhoto: 'Remove photo', placeHere: 'Place here',
+    moveBlock: 'Drag to move. Drag off the page to delete.', blockDeleted: 'Block deleted',
+    close: 'Close',
+    'tpl.blank': 'Blank', 'tpl.meeting': 'Meeting notes',
+    'tpl.brief': 'Project brief', 'tpl.photos': 'Photo report',
+    untitled: 'Untitled', uploadPhoto: 'Add photo', replacePhoto: 'Replace photo', removePhoto: 'Remove photo', placeHere: 'Place here',
   },
   he: {
     files: 'קבצים', newDoc: 'מסמך חדש', searchFiles: 'חיפוש קבצים', noFiles: 'לא נמצאו קבצים.',
@@ -485,29 +448,28 @@ const STRINGS = {
     saved: 'נשמר', saving: 'שומר…', docTitle: 'כותרת המסמך', document: 'מסמך',
     pageAppearance: 'מראה הדף', darkPage: 'דף כהה', lightPage: 'דף בהיר',
     export: 'ייצוא', exportPdf: 'מסמך PDF', exportWord: 'מסמך Word', exportMd: 'Markdown',
-    exportToast: 'ייצוא {format} עדיין לא מחובר בטיוטה הזו', share: 'שיתוף',
+    exportToast: 'ייצוא {format} עדיין לא זמין', share: 'שיתוף',
     formatting: 'עיצוב', undo: 'ביטול', redo: 'ביצוע מחדש', undoTip: 'ביטול (Ctrl+Z)', redoTip: 'ביצוע מחדש (Ctrl+Y)', textStyle: 'סגנון טקסט',
     styleP: 'טקסט רגיל', styleH1: 'כותרת ראשית', styleH2: 'כותרת', styleQuote: 'ציטוט',
     bold: 'מודגש', italic: 'נטוי', underline: 'קו תחתון', bullets: 'רשימת תבליטים', numbers: 'רשימה ממוספרת', comment: 'הערה',
     alignLeft: 'יישור לשמאל', alignCenter: 'מרכוז', alignRight: 'יישור לימין',
     dirLtr: 'טקסט משמאל לימין', dirRtl: 'טקסט מימין לשמאל',
     dirLtrTip: 'טקסט משמאל לימין (Ctrl ו-Shift השמאליים)', dirRtlTip: 'טקסט מימין לשמאל (Ctrl ו-Shift הימניים)',
-    placeholder: 'התחילו לכתוב, או גררו רכיב אל הדף',
-    widgets: 'רכיבים', widgetHint: 'גררו רכיב אל הדף. לחצו עליו, או הקישו Enter, כדי להוסיף אותו מתחת לסמן.',
-    media: 'מדיה', text: 'טקסט', layout: 'פריסה',
-    'w.photo': 'תמונה', 'w.photo.meta': 'ריבועית וממורכזת. שחררו על תמונה כדי להציב שתיים זו לצד זו.',
-    'w.heading': 'כותרת', 'w.heading.meta': 'פתיחת מקטע חדש',
-    'w.checklist': 'רשימת משימות', 'w.checklist.meta': 'משימות שאפשר לסמן',
-    'w.callout': 'הדגשה', 'w.callout.meta': 'הבלטת הערה',
-    'w.quote': 'ציטוט', 'w.quote.meta': 'הפרדת קטע טקסט',
-    'w.divider': 'קו מפריד', 'w.divider.meta': 'הפרדה בין מקטעים',
+    placeholder: 'התחילו לכתוב',
+    widgets: 'רכיבים',
+    'w.photo': 'תמונה',
+    'w.heading': 'כותרת',
+    'w.checklist': 'רשימת משימות',
+    'w.callout': 'הדגשה',
+    'w.quote': 'ציטוט',
+    'w.divider': 'קו מפריד',
     'w.heading.default': 'מקטע חדש', 'w.checklist.default': 'משימה חדשה', 'w.callout.default': 'הוסיפו הערה', 'w.quote.default': 'טקסט מצוטט',
     'block.text': 'טקסט', 'block.list': 'רשימה',
-    moveBlock: 'גררו כדי להזיז. גררו אל מחוץ לדף כדי למחוק.', blockDeleted: 'הבלוק נמחק. הקישו Ctrl+Z כדי לבטל.',
-    dialogSub: 'התחילו מדף ריק או מתבנית.', close: 'סגירה',
-    'tpl.blank': 'ריק', 'tpl.blank.note': 'דף ריק', 'tpl.meeting': 'סיכום פגישה', 'tpl.meeting.note': 'סדר יום ומשימות',
-    'tpl.brief': 'תקציר פרויקט', 'tpl.brief.note': 'יעדים ולוח זמנים', 'tpl.photos': 'דוח צילומים', 'tpl.photos.note': 'תמונות זו לצד זו',
-    untitled: 'ללא שם', uploadPhoto: 'העלאת תמונה', replacePhoto: 'החלפת תמונה', removePhoto: 'הסרת תמונה', placeHere: 'מקמו כאן',
+    moveBlock: 'גררו כדי להזיז. גררו אל מחוץ לדף כדי למחוק.', blockDeleted: 'הבלוק נמחק',
+    close: 'סגירה',
+    'tpl.blank': 'ריק', 'tpl.meeting': 'סיכום פגישה',
+    'tpl.brief': 'תקציר פרויקט', 'tpl.photos': 'דוח צילומים',
+    untitled: 'ללא שם', uploadPhoto: 'הוספת תמונה', replacePhoto: 'החלפת תמונה', removePhoto: 'הסרת תמונה', placeHere: 'מקמו כאן',
   },
 };
 const LANGUAGE_NAMES = { en: 'English', he: 'עברית' };
@@ -551,7 +513,7 @@ let language = 'en';
 const t = (key, vars = {}) => (STRINGS[language][key] ?? STRINGS.en[key]).replace(/\{(\w+)\}/g, (_, name) => vars[name]);
 const isHebrew = () => language === 'he';
 
-const photoSlot = () => `<div class="photo-slot" tabindex="0" role="button" data-i18n-attr="aria-label:uploadPhoto" aria-label="${t('uploadPhoto')}"><div class="slot-empty">${svg('image')}<span data-i18n="uploadPhoto">${t('uploadPhoto')}</span><small>280 × 280</small></div><button class="slot-remove" data-i18n-attr="aria-label:removePhoto" aria-label="${t('removePhoto')}">${svg('x')}</button></div>`;
+const photoSlot = () => `<div class="photo-slot" tabindex="0" role="button" data-i18n-attr="aria-label:uploadPhoto" aria-label="${t('uploadPhoto')}"><div class="slot-empty">${svg('image')}<span data-i18n="uploadPhoto">${t('uploadPhoto')}</span></div><button class="slot-remove" data-i18n-attr="aria-label:removePhoto" aria-label="${t('removePhoto')}">${svg('x')}</button></div>`;
 const photoRow = (count = 1) => `<div class="photo-row" contenteditable="false">${photoSlot().repeat(count)}</div>`;
 
 const WIDGETS = {
@@ -632,7 +594,6 @@ function setLanguage(next) {
   $('lang-name').textContent = LANGUAGE_NAMES[next];
   document.querySelectorAll('[data-lang]').forEach(item => item.setAttribute('aria-checked', item.dataset.lang === next));
   $('status').textContent = t('saved');
-  $('crumb').textContent = `${t(`folder.${activeDoc().folder}`)} /`;
   renderTemplates();
   renderTree();
 }
@@ -645,7 +606,7 @@ function markDirections() {
 
 function renderTemplates() {
   $('templates').innerHTML = TEMPLATES.map((template, i) =>
-    `<button class="template" data-template="${i}"><div class="thumb">${template.thumb}</div>${t(`tpl.${template.key}`)}<small>${t(`tpl.${template.key}.note`)}</small></button>`).join('');
+    `<button class="template" data-template="${i}"><div class="thumb">${template.thumb}</div>${t(`tpl.${template.key}`)}</button>`).join('');
 }
 
 function renderTree() {
@@ -667,13 +628,18 @@ function escapeHtml(text) {
   return el.innerHTML;
 }
 
-function showToast(message) {
+function showToast(message, action) {
   document.querySelector('.toast')?.remove();
   const toast = Object.assign(document.createElement('div'), { className: 'toast', textContent: message });
   toast.setAttribute('role', 'status');
+  if (action) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: action.label });
+    button.addEventListener('click', () => { toast.remove(); action.run(); });
+    toast.append(button);
+  }
   document.body.append(toast);
   clearTimeout(state.toastTimer);
-  state.toastTimer = setTimeout(() => toast.remove(), 2800);
+  state.toastTimer = setTimeout(() => toast.remove(), 4000);
 }
 
 function cleanHtml() {
@@ -691,7 +657,6 @@ function openDoc(id) {
   applyLanguage(docBody);
   markDirections();
   $('title-input').value = doc.title;
-  $('crumb').textContent = `${t(`folder.${doc.folder}`)} /`;
   state.caretBlock = null;
   hideHandle();
   refreshEmpty();
@@ -844,7 +809,7 @@ function deleteBlock(block) {
   block.remove();
   if (!docBody.children.length) docBody.appendChild(fromHtml('<p dir="auto"><br></p>'));
   markChanged(true);
-  showToast(t('blockDeleted'));
+  showToast(t('blockDeleted'), { label: t('undo'), run: undo });
 }
 
 function selectContents(node) {
@@ -1028,7 +993,7 @@ function endDrag(shouldDrop) {
     commitDrop();
     ghost.classList.add('dropped');
   } else if (shouldDrop && isMove) {
-    if (drag.slot) { removeSlot(drag.slot); showToast(t('blockDeleted')); }
+    if (drag.slot) { removeSlot(drag.slot); showToast(t('blockDeleted'), { label: t('undo'), run: undo }); }
     else deleteBlock(drag.block);
     ghost.classList.add('dropped');
   } else {
