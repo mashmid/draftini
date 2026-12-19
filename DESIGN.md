@@ -60,7 +60,7 @@ Templates appear only after you click New document. They are a choice you make w
 
 ### Type
 
-- **Typeface:** Inter, falling back to the system UI font. One family everywhere.
+- **Typeface:** the app frame uses Inter, falling back to the system UI font. Document text uses David, the classic Hebrew and Latin serif. Where David isn't installed (it ships with Windows), the page loads David Libre from Google Fonts. Body text is 18 px on 28 px lines, because David runs small.
 - **App frame:** 13–14 px; 12 px for secondary text; 500–600 weight for names and headings.
 - **Page:** 15.5 px body at a 1.7 line height. Title 30 px at 650 weight. Section headings 19 px at 600 weight.
 - **Case:** sentence case for every label ("New document", not "New Document").

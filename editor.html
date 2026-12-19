@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Draftini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&display=swap">
 <style>
   :root {
     color-scheme: dark;
@@ -161,11 +164,11 @@
     border-color: #2a2c31;
   }
   .page.drop-active { box-shadow: 0 0 0 2px var(--accent-tint), 0 12px 32px rgba(0, 0, 0, 0.35); }
-  .doc-body { outline: 0; font-size: 16px; line-height: 26px; color: var(--p-text); caret-color: var(--accent); transition: color 0.25s; }
+  .doc-body { outline: 0; font-family: David, "David Libre", serif; font-size: 18px; line-height: 28px; color: var(--p-text); caret-color: var(--accent); transition: color 0.25s; }
   .doc-body > * { margin: 0 0 14px; }
-  .doc-body h1 { font-size: 30px; line-height: 38px; letter-spacing: -0.02em; color: var(--p-strong); margin-bottom: 6px; font-weight: 650; }
-  .doc-body h2 { font-size: 19px; line-height: 26px; color: var(--p-strong); margin-top: 32px; margin-bottom: 8px; font-weight: 600; }
-  .doc-body .meta { color: var(--p-muted); font-size: 14px; line-height: 22px; margin-bottom: 28px; }
+  .doc-body h1 { font-size: 34px; line-height: 42px; letter-spacing: 0; color: var(--p-strong); margin-bottom: 6px; font-weight: 650; }
+  .doc-body h2 { font-size: 22px; line-height: 30px; color: var(--p-strong); margin-top: 32px; margin-bottom: 8px; font-weight: 600; }
+  .doc-body .meta { color: var(--p-muted); font-size: 16px; line-height: 24px; margin-bottom: 28px; }
   .doc-body ul, .doc-body ol { padding-inline-start: 24px; }
   .doc-body blockquote { border-inline-start: 2px solid var(--p-border); padding-block: 2px; padding-inline-start: 16px; color: var(--p-muted); }
   .doc-body .divider { margin-top: 14px; padding: 12px 0; }
@@ -174,7 +177,7 @@
   .doc-body .checklist { list-style: none; padding-inline-start: 0; }
   .doc-body .checklist li { position: relative; padding-inline-start: 28px; margin-bottom: 4px; }
   .doc-body .checklist li::before {
-    content: ""; position: absolute; inset-inline-start: 0; top: 5px; width: 16px; height: 16px; border-radius: 4px;
+    content: ""; position: absolute; inset-inline-start: 0; top: 6px; width: 16px; height: 16px; border-radius: 4px;
     border: 1.5px solid var(--p-border); cursor: pointer;
   }
   .doc-body .checklist li.done { color: var(--p-muted); text-decoration: line-through; text-decoration-color: var(--p-border); }
