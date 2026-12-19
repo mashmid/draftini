@@ -126,6 +126,13 @@ Linked text keeps the same words in sync in several places, such as a client nam
 - **Limits:** fields are plain text (formatting inside a field isn't kept), can't overlap or nest, and must sit within one paragraph. Deleting every character of a copy in the page removes that copy.
 - **Storage:** each copy is `<span class="field" data-field="id">`. In the collaboration setup below, the value should live once in a shared map (`Y.Map`) keyed by field ID, with copies as inline nodes that hold only the ID, so concurrent edits to two copies merge into one value instead of conflicting.
 
+## Pages
+
+- **Size:** A4 sheets (210 × 297 mm, drawn at 794 × 1123 px) with 1-inch (96 px) margins, stacked with a 24 px gap like a print preview.
+- **Automatic flow:** when a block would cross the bottom margin, it moves to the top of the next sheet. Sheets are added and removed as the document grows or shrinks.
+- **Page break:** the toolbar button or Ctrl+Enter inserts a break after the current block, and everything after it starts on a new page. Like Word, the break itself is invisible: the page simply ends. Hovering the empty space where it sits shows a faint dashed line and the move handle, so it can still be moved or dragged off the page to delete it. Hovering the page-break button highlights every break in the document in blue, the same way hovering linked text highlights its copies.
+- **How it works:** the document is still one editable column. Spacing is added above the first block of each page and is never saved, so the stored document stays clean.
+
 ## Keyboard shortcuts
 
 | Keys | Action |
@@ -135,6 +142,7 @@ Linked text keeps the same words in sync in several places, such as a client nam
 | Left Ctrl + left Shift | Make the current paragraph left to right |
 | Right Ctrl + right Shift | Make the current paragraph right to left |
 | Alt+Shift+↑ / ↓ | Move the current block up or down |
+| Ctrl+Enter | Insert a page break |
 | Enter on a widget | Add it below the cursor |
 | Escape | Cancel a drag, close a menu |
 
@@ -222,3 +230,4 @@ Use a soft lock: "Alex is editing — you're viewing". Store a version number wi
 - Share, Comment, the account menu and the Export formats are placeholders.
 - Built for desktop widths (1180 px and up). Narrower screens are not designed yet.
 - The sample account ("Alex Rivera") and documents are invented for the demo.
+- Pages move whole blocks, not single lines: a paragraph that crosses the bottom margin moves to the next page in full, and a paragraph taller than a page overflows its sheet. Splitting a paragraph across pages needs a real layout engine.
