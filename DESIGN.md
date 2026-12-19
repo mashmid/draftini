@@ -113,6 +113,19 @@ Widgets are blocks you can drag. Each widget owns its layout, so people don't pu
 - A row holds at most two photos. Dropping onto a full row inserts a new row instead.
 - Click a square to upload an image (cropped to fill). Hover to show the remove button. Removing the last photo removes the row.
 
+## Linked text
+
+Linked text keeps the same words in sync in several places, such as a client name, an address or a date. Copies are tied by a hidden ID, not by matching words, so identical text elsewhere stays independent.
+
+- **Create:** click **+** next to "Linked text" in the right panel. If text is selected in the page, the selection becomes linked. Otherwise a new field is placed at the cursor and its text box in the panel is focused, ready to type.
+- **Look:** linked text has a faint blue tint in the page. The panel icon is a small box with three dots inside, like a blank waiting to be filled (a placeholder, not a web link).
+- **Edit:** type inside any copy in the page, or in the field's text box in the panel. Every copy updates as you type. Clearing the panel box restores the last text.
+- **Add copies:** drag a row from the panel by its box icon into a sentence (a thin blue cursor shows the exact spot), or click the icon to insert a copy at the cursor. The ×2 shows how many copies exist.
+- **See the connections:** putting the cursor in a copy, or hovering one in the page or in the panel, highlights every copy.
+- **Unlink:** right-click a copy in the page and choose **Unlink** to turn just that copy into plain text. Right-click a row in the panel and choose **Unlink all copies** to unlink every copy.
+- **Limits:** fields are plain text (formatting inside a field isn't kept), can't overlap or nest, and must sit within one paragraph. Deleting every character of a copy in the page removes that copy.
+- **Storage:** each copy is `<span class="field" data-field="id">`. In the collaboration setup below, the value should live once in a shared map (`Y.Map`) keyed by field ID, with copies as inline nodes that hold only the ID, so concurrent edits to two copies merge into one value instead of conflicting.
+
 ## Keyboard shortcuts
 
 | Keys | Action |

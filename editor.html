@@ -181,6 +181,12 @@
   .doc-body .checklist li.done::before { background: var(--accent-strong) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat; border-color: var(--accent-strong); }
   .doc-body.is-empty > p:first-child::before { content: var(--placeholder); color: var(--p-faint); pointer-events: none; }
   .doc-body .is-moving { opacity: 0.35; }
+  .doc-body .field {
+    background: rgba(90, 141, 238, 0.13); border-radius: 3px; padding: 0 2px;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background 0.15s, box-shadow 0.15s;
+  }
+  .doc-body .field.field-active { background: rgba(90, 141, 238, 0.26); box-shadow: 0 0 0 1px rgba(90, 141, 238, 0.55); }
+  .drop-caret { position: absolute; width: 2px; border-radius: 1px; background: var(--accent); pointer-events: none; }
   .block-handle {
     position: absolute; top: 0; left: 0; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center;
     border: 1px solid var(--p-line); border-radius: 6px; background: var(--p-bg); color: var(--p-muted);
@@ -247,6 +253,26 @@
   .widget-grid .widget-icon svg { width: 20px; height: 20px; }
   .widget:hover .widget-icon { color: var(--text); }
   .widget-name { font-size: 13px; }
+  .fields { padding: 4px 16px 16px; overflow-y: auto; }
+  .fields-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 6px 2px; }
+  .field-item {
+    display: flex; align-items: center; gap: 4px; height: 38px; padding-inline: 4px 10px; margin-bottom: 6px;
+    border: 1px solid var(--line); border-radius: var(--radius); cursor: grab; user-select: none; touch-action: none;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .field-item:hover { background: var(--hover); border-color: #30333a; }
+  .field-grip { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--accent); cursor: grab; }
+  .field-grip:hover { background: var(--active); }
+  .field-grip svg, .drag-ghost .widget-icon svg { width: 18px; height: 18px; }
+  .field-item .value {
+    flex: 1; min-width: 0; height: 28px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px;
+    background: none; outline: 0; font-size: 13px; text-overflow: ellipsis; cursor: text;
+  }
+  .field-item .value:hover { border-color: var(--line); }
+  .field-item .value:focus { border-color: #3a3d44; background: var(--canvas); }
+  .field-item .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .field-item.is-source { opacity: 0.4; border-style: dashed; background: none; }
+  .context-menu { position: fixed; inset: auto; min-width: 180px; transform-origin: top left; }
 
   .drag-ghost {
     position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none;
@@ -381,6 +407,7 @@
   <div class="canvas" id="canvas">
     <article class="page" id="page">
       <div class="drop-line" id="drop-line" hidden></div>
+      <div class="drop-caret" id="drop-caret" hidden></div>
       <button class="block-handle" id="block-handle" type="button" tabindex="-1" data-i18n-attr="aria-label:moveBlock;title:moveBlock" data-icon="grip"></button>
       <div class="doc-body" id="doc-body" contenteditable="true" spellcheck="false" data-i18n-attr="aria-label:document"></div>
     </article>
@@ -397,6 +424,10 @@
     <div class="widget" role="button" tabindex="0" data-widget="quote"><span class="widget-icon" data-icon="quote"></span><span class="widget-name" data-i18n="w.quote"></span></div>
     <div class="widget" role="button" tabindex="0" data-widget="divider"><span class="widget-icon" data-icon="divider"></span><span class="widget-name" data-i18n="w.divider"></span></div>
   </div>
+  <div class="fields" id="fields">
+    <div class="fields-head"><span data-i18n="linkedText"></span><button class="tool" type="button" id="new-field" data-i18n-attr="aria-label:newLinkedText;title:newLinkedText" data-icon="plus"></button></div>
+    <div id="field-list"></div>
+  </div>
 </aside>
 
 <dialog class="new-dialog" id="new-dialog" aria-labelledby="new-dialog-title">
@@ -406,6 +437,8 @@
   </div>
   <div class="templates" id="templates"></div>
 </dialog>
+
+<div class="menu context-menu" id="context-menu" role="menu" hidden><button role="menuitem" type="button"></button></div>
 
 <input type="file" id="file-input" accept="image/*" hidden>
 
@@ -422,6 +455,7 @@ const STRINGS = {
     formatting: 'Formatting', undo: 'Undo', redo: 'Redo', undoTip: 'Undo (Ctrl+Z)', redoTip: 'Redo (Ctrl+Y)', textStyle: 'Text style',
     styleP: 'Normal text', styleH1: 'Title', styleH2: 'Heading', styleQuote: 'Quote',
     bold: 'Bold', italic: 'Italic', underline: 'Underline', bullets: 'Bulleted list', numbers: 'Numbered list', comment: 'Comment',
+    linkedText: 'Linked text', newLinkedText: 'New linked text', fieldDefault: 'Text', insertCopy: 'Insert a copy', unlink: 'Unlink', unlinkAll: 'Unlink all copies',
     alignLeft: 'Align left', alignCenter: 'Center', alignRight: 'Align right',
     dirLtr: 'Left-to-right text', dirRtl: 'Right-to-left text',
     dirLtrTip: 'Left-to-right text (left Ctrl + left Shift)', dirRtlTip: 'Right-to-left text (right Ctrl + right Shift)',
@@ -452,6 +486,7 @@ const STRINGS = {
     formatting: 'עיצוב', undo: 'ביטול', redo: 'ביצוע מחדש', undoTip: 'ביטול (Ctrl+Z)', redoTip: 'ביצוע מחדש (Ctrl+Y)', textStyle: 'סגנון טקסט',
     styleP: 'טקסט רגיל', styleH1: 'כותרת ראשית', styleH2: 'כותרת', styleQuote: 'ציטוט',
     bold: 'מודגש', italic: 'נטוי', underline: 'קו תחתון', bullets: 'רשימת תבליטים', numbers: 'רשימה ממוספרת', comment: 'הערה',
+    linkedText: 'טקסט מקושר', newLinkedText: 'טקסט מקושר חדש', fieldDefault: 'טקסט', insertCopy: 'הוספת עותק', unlink: 'ביטול קישור', unlinkAll: 'ביטול הקישור בכל העותקים',
     alignLeft: 'יישור לשמאל', alignCenter: 'מרכוז', alignRight: 'יישור לימין',
     dirLtr: 'טקסט משמאל לימין', dirRtl: 'טקסט מימין לשמאל',
     dirLtrTip: 'טקסט משמאל לימין (Ctrl ו-Shift השמאליים)', dirRtlTip: 'טקסט מימין לשמאל (Ctrl ו-Shift הימניים)',
@@ -501,6 +536,7 @@ const ICONS = {
   alignCenter: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
   alignRight: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>',
   dirLtr: '<path d="M10 3v10M14 3v10M16 3H9.5a3 3 0 0 0 0 6H10"/><path d="M4 18h15M16 15l3 3-3 3"/>',
+  field: '<rect x="2.75" y="6.25" width="18.5" height="11.5" rx="3.25" fill="currentColor" fill-opacity=".16"/><circle cx="8" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
   dirRtl: '<path d="M10 3v10M14 3v10M16 3H9.5a3 3 0 0 0 0 6H10"/><path d="M20 18H5M8 15l-3 3 3 3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
@@ -551,8 +587,8 @@ const TEMPLATES = [
 
 const docs = [
   { id: 'site', folder: 'Projects', title: 'Site visit — Harbor Street', html:
-    '<h1>Site visit — Harbor Street</h1><p class="meta">Thursday, 12 December · Sample document</p>' +
-    '<p>Walkthrough of the ground floor ahead of the renovation kickoff. The photos below record the current state of the entrance.</p>' +
+    '<h1>Site visit — <span class="field" data-field="street">Harbor Street</span></h1><p class="meta">Thursday, 12 December · Sample document</p>' +
+    '<p>Walkthrough of the ground floor at <span class="field" data-field="street">Harbor Street</span> ahead of the renovation kickoff. The photos below record the current state of the entrance.</p>' +
     `<h2>Entrance</h2>${photoRow()}<p>The door frame is in good condition. Lighting at the entrance needs to be replaced before handover.</p>` +
     '<h2>Next steps</h2><ul class="checklist"><li class="done">Confirm measurements with the contractor</li><li>Order sample tiles</li><li>Share this report with the client</li></ul>' },
   { id: 'brand', folder: 'Projects', title: 'Brand refresh brief', html: TEMPLATES[2].html() },
@@ -566,9 +602,9 @@ const docs = [
 ];
 
 const $ = id => document.getElementById(id);
-const docBody = $('doc-body'), page = $('page'), canvas = $('canvas'), dropLine = $('drop-line'), handle = $('block-handle');
-const state = { activeId: null, dragged: null, insertBefore: null, ghost: null, ghostKey: '', caretBlock: null, caretItem: null, handleBlock: null, handleSlot: null, uploadSlot: null, saveTimer: 0, toastTimer: 0 };
-const drag = { kind: null, widget: null, block: null, slot: null, active: false, ghost: null, x: 0, y: 0, startX: 0, startY: 0, offsetX: 0, offsetY: 0, inside: false, frame: 0 };
+const docBody = $('doc-body'), page = $('page'), canvas = $('canvas'), dropLine = $('drop-line'), dropCaret = $('drop-caret'), handle = $('block-handle');
+const state = { activeId: null, dragged: null, insertBefore: null, ghost: null, ghostKey: '', caretBlock: null, caretItem: null, handleBlock: null, handleSlot: null, hoverField: null, fieldRange: null, contextAction: null, uploadSlot: null, saveTimer: 0, toastTimer: 0 };
+const drag = { kind: null, widget: null, block: null, slot: null, fieldItem: null, active: false, ghost: null, x: 0, y: 0, startX: 0, startY: 0, offsetX: 0, offsetY: 0, inside: false, frame: 0 };
 const undoHistory = { stack: [], index: -1, timer: 0 };
 const chord = { keys: new Set(), clean: true };
 const HANDLE_BLOCKS = '.photo-row, .divider, .callout, .checklist, blockquote, h2';
@@ -645,7 +681,7 @@ function showToast(message, action) {
 function cleanHtml() {
   const copy = docBody.cloneNode(true);
   copy.querySelectorAll('.ghost').forEach(el => el.remove());
-  copy.querySelectorAll('.just-added, .is-moving').forEach(el => el.classList.remove('just-added', 'is-moving'));
+  copy.querySelectorAll('.just-added, .is-moving, .field-active').forEach(el => el.classList.remove('just-added', 'is-moving', 'field-active'));
   return copy.innerHTML;
 }
 
@@ -660,6 +696,7 @@ function openDoc(id) {
   state.caretBlock = null;
   hideHandle();
   refreshEmpty();
+  renderFields();
   renderTree();
   resetHistory();
   canvas.scrollTop = 0;
@@ -685,6 +722,7 @@ function saveSoon() {
 
 function markChanged(immediate = false) {
   markDirections();
+  renderFields();
   refreshEmpty();
   saveSoon();
   immediate ? record() : recordSoon();
@@ -760,6 +798,7 @@ function restore(snapshot) {
   applyLanguage(docBody);
   hideHandle();
   restoreCaret(snapshot.caret);
+  renderFields();
   refreshEmpty();
   saveSoon();
 }
@@ -912,10 +951,15 @@ function updateDropTarget(x, y) {
 function clearDropTarget() {
   clearGhost();
   dropLine.hidden = true;
+  dropCaret.hidden = true;
   page.classList.remove('drop-active');
 }
 
 function commitDrop() {
+  if (drag.kind === 'field') {
+    if (state.fieldRange) insertField(drag.fieldItem.dataset.fieldId, state.fieldRange);
+    return;
+  }
   if (state.ghost) {
     const slot = drag.kind === 'move' ? drag.slot || drag.block.querySelector('.photo-slot') : fromHtml(photoSlot());
     state.ghost.replaceWith(slot);
@@ -938,6 +982,9 @@ function blockKind(block) {
 }
 
 function ghostMarkup() {
+  if (drag.kind === 'field') {
+    return `<span class="widget-icon">${svg('field')}</span><span class="widget-name">${escapeHtml(drag.fieldItem.querySelector('.value').value)}</span>`;
+  }
   if (drag.kind === 'widget') {
     return `${drag.widget.querySelector('.widget-icon').outerHTML}<span class="widget-name">${drag.widget.querySelector('.widget-name').textContent}</span>`;
   }
@@ -946,18 +993,18 @@ function ghostMarkup() {
 }
 
 function startDrag() {
-  const origin = drag.kind === 'widget' ? drag.widget : handle;
-  const rect = origin.getBoundingClientRect();
+  const panelItem = drag.widget || drag.fieldItem;
+  const rect = (panelItem || handle).getBoundingClientRect();
   drag.active = true;
-  drag.offsetX = drag.kind === 'widget' ? drag.startX - rect.left : 20;
-  drag.offsetY = drag.kind === 'widget' ? drag.startY - rect.top : 20;
+  drag.offsetX = panelItem ? drag.startX - rect.left : 20;
+  drag.offsetY = panelItem ? drag.startY - rect.top : 20;
   drag.ghost = fromHtml(`<div class="drag-ghost">${ghostMarkup()}</div>`);
   document.body.append(drag.ghost);
-  if (drag.kind === 'widget') drag.widget.classList.add('is-source');
+  if (panelItem) panelItem.classList.add('is-source');
   else (drag.slot || drag.block).classList.add('is-moving');
   hideHandle();
   document.body.classList.add('is-dragging');
-  state.dragged = drag.kind === 'widget' ? drag.widget.dataset.widget : isSinglePhotoRow(drag.block) ? 'photo' : 'block';
+  state.dragged = drag.kind === 'field' ? 'field' : drag.kind === 'widget' ? drag.widget.dataset.widget : isSinglePhotoRow(drag.block) ? 'photo' : 'block';
   drag.frame = requestAnimationFrame(autoScroll);
 }
 
@@ -970,6 +1017,10 @@ function trackDrag() {
   drag.ghost.classList.toggle('is-outside', !drag.inside && !deleting);
   drag.ghost.classList.toggle('is-delete', deleting);
   page.classList.toggle('drop-active', drag.inside);
+  if (drag.kind === 'field') {
+    state.fieldRange = drag.inside ? caretRangeAt(drag.x, drag.y) : null;
+    return showDropCaret(state.fieldRange);
+  }
   if (drag.inside) updateDropTarget(drag.x, drag.y);
   else { clearGhost(); dropLine.hidden = true; }
 }
@@ -997,23 +1048,24 @@ function endDrag(shouldDrop) {
     else deleteBlock(drag.block);
     ghost.classList.add('dropped');
   } else {
-    const home = (isMove ? drag.slot || drag.block : drag.widget).getBoundingClientRect();
+    const home = (isMove ? drag.slot || drag.block : drag.widget || drag.fieldItem).getBoundingClientRect();
     ghost.classList.add('returning');
     ghost.style.translate = `${home.left}px ${home.top}px`;
   }
   setTimeout(() => ghost.remove(), 240);
   cancelAnimationFrame(drag.frame);
   clearDropTarget();
-  drag.widget?.classList.remove('is-source');
+  (drag.widget || drag.fieldItem)?.classList.remove('is-source');
   (drag.slot || drag.block)?.classList.remove('is-moving');
   document.body.classList.remove('is-dragging');
-  Object.assign(drag, { kind: null, widget: null, block: null, slot: null, active: false, ghost: null, inside: false });
+  Object.assign(drag, { kind: null, widget: null, block: null, slot: null, fieldItem: null, active: false, ghost: null, inside: false });
   state.dragged = null;
+  state.fieldRange = null;
 }
 
 function beginPointer(event, fields) {
   event.preventDefault();
-  (fields.widget || handle).setPointerCapture(event.pointerId);
+  (fields.widget || fields.fieldItem || handle).setPointerCapture(event.pointerId);
   Object.assign(drag, fields, { active: false, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY });
 }
 
@@ -1060,6 +1112,164 @@ function removeSlot(slot) {
   slot.remove();
   if (!realSlots(row).length) row.remove();
   markChanged(true);
+}
+
+function fieldCopies(id) {
+  return docBody.querySelectorAll(`.field[data-field="${id}"]`);
+}
+
+function caretField() {
+  const anchor = getSelection().anchorNode;
+  const element = anchor && (anchor.nodeType === Node.ELEMENT_NODE ? anchor : anchor.parentElement);
+  return element && docBody.contains(element) ? element.closest('.field') : null;
+}
+
+function createField(id, text) {
+  const field = Object.assign(document.createElement('span'), { className: 'field', textContent: text });
+  field.dataset.field = id;
+  return field;
+}
+
+function placeField(field, range) {
+  let target = range && editableRange(range);
+  if (!target) {
+    const last = [...docBody.children].reverse().find(block => block.isContentEditable);
+    if (!last) return false;
+    target = document.createRange();
+    target.selectNodeContents(last);
+    target.collapse(false);
+  }
+  target.insertNode(field);
+  placeCaret(field.parentNode, [...field.parentNode.childNodes].indexOf(field) + 1);
+  flash(field);
+  return true;
+}
+
+function createLinkedText() {
+  const id = `f${Date.now()}`;
+  const range = selectionRangeInDoc();
+  const text = range?.toString() ?? '';
+  const sameBlock = range && topLevelBlock(range.startContainer) === topLevelBlock(range.endContainer);
+  const overlapsField = range && [...docBody.querySelectorAll('.field')].some(field => range.intersectsNode(field));
+  let placed;
+  if (text.trim() && sameBlock && !overlapsField) {
+    const field = createField(id, text);
+    range.deleteContents();
+    range.insertNode(field);
+    flash(field);
+    placed = true;
+  } else {
+    range?.collapse(false);
+    placed = placeField(createField(id, t('fieldDefault')), range);
+  }
+  if (!placed) return;
+  markChanged(true);
+  const input = $('field-list').querySelector(`[data-field-id="${id}"] .value`);
+  input.focus();
+  input.select();
+}
+
+function unlinkCopies(copies) {
+  copies.forEach(copy => copy.replaceWith(document.createTextNode(copy.textContent)));
+  docBody.normalize();
+  markChanged(true);
+}
+
+function openContextMenu(x, y, label, action) {
+  const menu = $('context-menu');
+  menu.querySelector('button').textContent = label;
+  state.contextAction = action;
+  menu.hidden = false;
+  menu.style.left = `${Math.min(x, innerWidth - menu.offsetWidth - 8)}px`;
+  menu.style.top = `${Math.min(y, innerHeight - menu.offsetHeight - 8)}px`;
+  menu.querySelector('button').focus();
+}
+
+function closeContextMenu() {
+  $('context-menu').hidden = true;
+  state.contextAction = null;
+}
+
+function syncFieldCopies() {
+  const field = caretField();
+  if (!field) return;
+  fieldCopies(field.dataset.field).forEach(copy => {
+    if (copy !== field && copy.textContent !== field.textContent) copy.textContent = field.textContent;
+  });
+}
+
+function selectionRangeInDoc() {
+  const selection = getSelection();
+  return selection.rangeCount && docBody.contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : null;
+}
+
+function editableRange(range) {
+  const element = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+  if (!docBody.contains(element) || !element.isContentEditable) return null;
+  const host = element.closest('.field');
+  if (host) range.setStartAfter(host);
+  range.collapse(true);
+  return range;
+}
+
+function caretRangeAt(x, y) {
+  if (document.caretPositionFromPoint) {
+    const position = document.caretPositionFromPoint(x, y);
+    if (!position) return null;
+    const range = document.createRange();
+    range.setStart(position.offsetNode, position.offset);
+    return editableRange(range);
+  }
+  const range = document.caretRangeFromPoint?.(x, y);
+  return range ? editableRange(range) : null;
+}
+
+function showDropCaret(range) {
+  const rect = range?.getClientRects()[0] || range?.getBoundingClientRect();
+  if (!rect || !rect.height) return (dropCaret.hidden = true);
+  const pageRect = page.getBoundingClientRect();
+  dropCaret.style.left = `${rect.left - pageRect.left - 1}px`;
+  dropCaret.style.top = `${rect.top - pageRect.top}px`;
+  dropCaret.style.height = `${rect.height}px`;
+  dropCaret.hidden = false;
+}
+
+function insertField(id, range) {
+  const source = fieldCopies(id)[0];
+  if (!source || !placeField(createField(id, source.textContent), range)) return;
+  markChanged(true);
+  refreshFieldHighlight();
+}
+
+function fieldRow(id) {
+  const row = fromHtml(`<div class="field-item" data-field-id="${id}"><button class="field-grip" type="button">${svg('field')}</button><input class="value" dir="auto" spellcheck="false"><span class="count"></span></div>`);
+  row.querySelector('.field-grip').setAttribute('aria-label', t('insertCopy'));
+  row.querySelector('.field-grip').title = t('insertCopy');
+  return row;
+}
+
+function renderFields() {
+  const groups = new Map();
+  docBody.querySelectorAll('.field').forEach(field => {
+    const group = groups.get(field.dataset.field) || { value: field.textContent, count: 0 };
+    group.count += 1;
+    groups.set(field.dataset.field, group);
+  });
+  const list = $('field-list');
+  list.querySelectorAll('[data-field-id]').forEach(row => { if (!groups.has(row.dataset.fieldId)) row.remove(); });
+  groups.forEach((group, id) => {
+    const row = list.querySelector(`[data-field-id="${id}"]`) || list.appendChild(fieldRow(id));
+    const input = row.querySelector('.value');
+    if (document.activeElement !== input) input.value = group.value;
+    input.setAttribute('aria-label', group.value);
+    row.querySelector('.count').textContent = `×${group.count}`;
+  });
+}
+
+function refreshFieldHighlight() {
+  const id = state.hoverField || caretField()?.dataset.field;
+  docBody.querySelectorAll('.field-active').forEach(field => field.classList.remove('field-active'));
+  if (id) fieldCopies(id).forEach(field => field.classList.add('field-active'));
 }
 
 function syncToolbar() {
@@ -1112,11 +1322,12 @@ document.addEventListener('pointerup', () => {
   if (!drag.kind) return;
   if (drag.active) return endDrag(true);
   if (drag.kind === 'widget') insertBlock(drag.widget.dataset.widget, blockAfterCaret());
-  Object.assign(drag, { kind: null, widget: null, block: null, slot: null });
+  if (drag.kind === 'field') insertField(drag.fieldItem.dataset.fieldId, selectionRangeInDoc());
+  Object.assign(drag, { kind: null, widget: null, block: null, slot: null, fieldItem: null });
 });
 document.addEventListener('pointercancel', () => {
   if (drag.active) endDrag(false);
-  Object.assign(drag, { kind: null, widget: null, block: null, slot: null });
+  Object.assign(drag, { kind: null, widget: null, block: null, slot: null, fieldItem: null });
 });
 widgetList.addEventListener('keydown', event => {
   const widget = event.target.closest('[data-widget]');
@@ -1141,6 +1352,7 @@ document.addEventListener('keydown', event => {
 
   if (event.key === 'Escape') {
     if (drag.active) endDrag(false);
+    closeContextMenu();
     const openWrap = [...document.querySelectorAll('.menu-wrap')].find(wrap => !wrap.querySelector('.menu').hidden);
     if (openWrap) { setMenu(openWrap, false); openWrap.querySelector('[aria-haspopup]').focus(); }
     return;
@@ -1211,7 +1423,7 @@ docBody.addEventListener('click', event => {
     markChanged(true);
   }
 });
-docBody.addEventListener('input', () => { hideHandle(); markChanged(); });
+docBody.addEventListener('input', () => { hideHandle(); syncFieldCopies(); markChanged(); });
 docBody.addEventListener('drop', event => event.preventDefault());
 
 $('file-input').addEventListener('change', event => {
@@ -1227,7 +1439,70 @@ document.addEventListener('selectionchange', () => {
   const element = anchor.nodeType === Node.ELEMENT_NODE ? anchor : anchor.parentElement;
   state.caretItem = element.closest('li');
   syncToolbar();
+  refreshFieldHighlight();
 });
+
+const fieldList = $('field-list');
+fieldList.addEventListener('pointerdown', event => {
+  const fieldItem = event.target.closest('[data-field-id]');
+  if (fieldItem && event.button === 0 && !event.target.closest('input')) beginPointer(event, { kind: 'field', fieldItem });
+});
+fieldList.addEventListener('keydown', event => {
+  const grip = event.target.closest('.field-grip');
+  if (grip && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    insertField(grip.closest('[data-field-id]').dataset.fieldId, selectionRangeInDoc());
+  }
+  if (event.target.matches('.value') && event.key === 'Enter') event.target.blur();
+});
+fieldList.addEventListener('focusin', event => {
+  if (event.target.matches('.value')) event.target.dataset.last = event.target.value;
+});
+fieldList.addEventListener('input', event => {
+  const input = event.target.closest('.value');
+  if (!input) return;
+  fieldCopies(input.closest('[data-field-id]').dataset.fieldId).forEach(copy => { copy.textContent = input.value; });
+  markChanged();
+});
+fieldList.addEventListener('focusout', event => {
+  const input = event.target.closest('.value');
+  if (!input || input.value.trim()) return;
+  input.value = input.dataset.last;
+  fieldCopies(input.closest('[data-field-id]').dataset.fieldId).forEach(copy => { copy.textContent = input.value; });
+  markChanged(true);
+});
+fieldList.addEventListener('mouseover', event => {
+  state.hoverField = event.target.closest('[data-field-id]')?.dataset.fieldId || null;
+  refreshFieldHighlight();
+});
+fieldList.addEventListener('mouseleave', () => { state.hoverField = null; refreshFieldHighlight(); });
+$('new-field').addEventListener('mousedown', event => event.preventDefault());
+$('new-field').addEventListener('click', createLinkedText);
+
+document.addEventListener('contextmenu', event => {
+  const copy = event.target.closest?.('.doc-body .field');
+  const row = event.target.closest?.('[data-field-id]');
+  if (copy) {
+    event.preventDefault();
+    openContextMenu(event.clientX, event.clientY, t('unlink'), () => unlinkCopies([copy]));
+  } else if (row) {
+    event.preventDefault();
+    openContextMenu(event.clientX, event.clientY, t('unlinkAll'), () => unlinkCopies([...fieldCopies(row.dataset.fieldId)]));
+  } else closeContextMenu();
+});
+$('context-menu').addEventListener('click', () => {
+  const action = state.contextAction;
+  closeContextMenu();
+  action?.();
+});
+canvas.addEventListener('scroll', closeContextMenu);
+docBody.addEventListener('mouseover', event => {
+  const id = event.target.closest('.field')?.dataset.field || null;
+  if (id === state.hoverField) return;
+  state.hoverField = id;
+  refreshFieldHighlight();
+});
+docBody.addEventListener('mouseleave', () => { state.hoverField = null; refreshFieldHighlight(); });
 
 document.querySelector('.toolbar').addEventListener('mousedown', event => {
   if (event.target.closest('.tool')) event.preventDefault();
@@ -1268,6 +1543,7 @@ document.addEventListener('click', event => {
     return;
   }
   if (!wrap) closeMenus();
+  if (!event.target.closest('#context-menu')) closeContextMenu();
 });
 $('export-menu').addEventListener('click', event => {
   const item = event.target.closest('[data-export]');
